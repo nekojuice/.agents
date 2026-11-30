@@ -4,8 +4,8 @@ description: Writing or revising an end-user operation manual for an application
 disable-model-invocation: false
 metadata:
   author: Opus 4.8, Codex GPT-5, Claude Code Opus 5.5
-  version: "1.2"
-  last_updated: "2026-10-20T15:52:52"
+  version: "1.3"
+  last_updated: "2026-11-30T14:45:20"
 extends: doc-general-guide
 ---
 
@@ -30,6 +30,7 @@ This guide applies only to end-user manuals for the application's own screens. A
 | §2.15 an example value appears once | A sample value introduced once is not rewritten in later steps |
 | §2.16 identifiers as placeholders, anonymous invented names | People, numbers, and organization names in the 填寫範例 column and on-screen examples are anonymous invented values, never real personal data |
 | §2.17–2.18 responsibility scope, consistent with settled decisions | Only operations the manual's users perform; no approach that contradicts settled decisions |
+| §2.19 one action per screen step | Applies to every step, §4 |
 
 ### Overrides
 
@@ -77,7 +78,7 @@ Choose the format by the nature of the actions:
 | No order, but regular and tabular | Table |
 | No order and not tabular, or few / scattered items | Unordered list |
 
-- **One action per step**, cleanly split, clean granularity, plain and short. Example: "按「儲存」以保存進度" / "點「下一步」".
+- **One action per step**, as defined in doc-general-guide §2.19; cleanly split, clean granularity, plain and short. Example: "按「儲存」以保存進度" / "點「下一步」".
 - Nesting of numbered list / table / unordered list is allowed but **no more than 3 levels deep**.
 - Name UI elements by their **on-screen label** only (see §9).
 
@@ -164,7 +165,7 @@ A troubleshooting block at the end of a chapter / section lists errors the user 
 - [ ] Shared codes sit in a chapter-opening block, not a separate reference chapter.
 - [ ] Each function section follows the fixed element order: conditions callout → entry path → enum table → steps → troubleshooting.
 - [ ] Conditions callout uses the fixed prefix; entry path is a breadcrumb line in the §9 UI path notation: unquoted start, menu nodes in 『』, button names in 「」.
-- [ ] Steps use the right format (numbered / table / unordered); one action per step; nesting ≤3 levels.
+- [ ] Steps use the right format (numbered / table / unordered); one action per step per doc-general-guide §2.19; nesting ≤3 levels.
 - [ ] Form screens use the 5-column field table; no-default cells left blank.
 - [ ] Results stated only when non-obvious.
 - [ ] Figures are commented placeholders with the fixed filename / folder scheme.

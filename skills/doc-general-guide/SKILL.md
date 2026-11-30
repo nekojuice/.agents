@@ -1,11 +1,11 @@
 ---
 name: doc-general-guide
-description: Base and router for the family of docs written for human readers. Decide the document type first and load the child skill that owns it — README, SOP / cheat-sheet / runbook, end-user operation manual, tutorial, OpenAPI docs; this guide directly owns engineering reference manuals and inventory / audit lists. Holds the shared rules each child inherits or explicitly overrides: project understood shallow-to-deep with openspec consulted, verified against real files, command-and-action style by default, name-first headings, no clutter parentheses, no invented terms, single language, placeholder identifiers. Use when creating or revising any document that tells people how to operate or use a project, or when choosing which doc skill applies.
+description: Base and router for the family of docs written for human readers. Decide the document type first and load the child skill that owns it — README, SOP / cheat-sheet / runbook, end-user operation manual, tutorial, OpenAPI docs; this guide directly owns engineering reference manuals and inventory / audit lists. Holds the shared rules each child inherits or explicitly overrides: project understood shallow-to-deep with openspec consulted, verified against real files, command-and-action style by default, name-first headings, no clutter parentheses, no invented terms, single language, placeholder identifiers, one action per screen step, generic names free of adjustable values. Use when creating or revising any document that tells people how to operate or use a project, or when choosing which doc skill applies.
 disable-model-invocation: false
 metadata:
   author: Opus 4.8, Codex GPT-5, Claude Code Opus 5.5
-  version: "1.2"
-  last_updated: "2026-10-20T15:44:21"
+  version: "1.3"
+  last_updated: "2026-11-30T14:45:20"
 ---
 
 # General Doc Authoring Guide
@@ -71,7 +71,7 @@ These rules are the default for every type; the child skill that owns a type may
 8. **An engineering reference manual** may include parameter-meaning tables and combination examples; **an SOP** forbids that kind of explanation. An engineering reference manual is one document divided into sections, not split into separate files.
 9. **Section opening prose is at most 2 lines** (scope / orientation only); put no long narrative between the heading and the first command or table.
 10. **Keep only the minimum concept needed to read the commands**, placed right next to the commands or tables; link to README for deeper concepts instead of restating, and do not write concept-only sections.
-11. **Design rationale follows the document type; experimental conclusions are never written.** By default no type writes "why it is designed this way". README owns architecture-level rationale (`doc-readme-guide`); a tutorial allows one or two sentences of "why" right next to a key step (`doc-tutorial-guide`); other child skills may override this explicitly. "X measured better than Y" belongs in experiment notes for every type. An engineering reference manual answers only: what it does, how to invoke it, what effect it has.
+11. **Design rationale follows the document type; experimental conclusions are never written.** By default no type writes "why it is designed this way". README owns architecture-level rationale (`doc-readme-guide`); a tutorial makes a limited exception, recording only valuable supplements as notes (`doc-tutorial-guide`); other child skills may override this explicitly. "X measured better than Y" belongs in experiment notes for every type. An engineering reference manual answers only: what it does, how to invoke it, what effect it has.
 12. **Each `>` note is at most 2 lines**, stating behavior / effect / precondition only — no stacked rationale; if it grows beyond that, split into steps or move it to README.
 13. **No invented terms.** Use plain, widely used, industry-standard words; do not coin terms or define your own vocabulary. If no standard term fits, describe the idea in a plain sentence. Avoid telegraphic jargon strings and code-identifier soup.
 14. **Single language.** Write in one language, matching what the user asks for; not bilingual. Keep foreign-language tokens only for proper nouns, real commands, and identifiers inside code blocks. Fixed structural labels render in the chosen language, one consistent set.
@@ -79,6 +79,20 @@ These rules are the default for every type; the child skill that owns a type may
 16. **Identifying information uses placeholders.** Accounts, hosts, internal URLs, person names, and organization names are written as `<placeholder>`; where a demonstration needs a concrete name, use an anonymous invented one. Names of tools and of the project being documented are exempt. Secret values are never written. Inventory list bodies follow §0.1.
 17. **Stay within the team's responsibility.** Write only operations the team responsible for the document performs; a step owned by someone else is one line: "ask `<owning role>` to handle it".
 18. **Consistent with settled decisions.** Never write an approach that contradicts a settled decision in the main spec or decision records — not as an alternative, a "not recommended" note, or a counterexample.
+19. **One action per screen step.** In a step that operates a screen, one action is one click, one entry, or one selection. Each of three kinds of chained action counts as one step: following a menu path; filling a field that appears only after a choice; choosing an option that makes the screen set another option automatically. A page-turning or submitting button such as "Next", keeping a default, and checking a result are each a step of their own. Expanding a collapsed section or opening a drop-down list is never written as a step. When the screen already shows the needed value by default, the step's verb is "keep", never "choose", "enter", or "check".
+
+    | Instead of | Write |
+    |---|---|
+    | `Keep <option A> checked, set <field B> to <C>, then choose <role> in the list that appears.` | Two steps: keeping `<option A>` checked; setting `<field B>` to `<C>` and choosing `<role>` in the list that appears |
+    | `Choose <role>, then click "Next".` | Two steps: choosing `<role>`; clicking "Next" |
+    | `Expand <section>.` then `Choose <option>.` | One step: `Choose <option>.` |
+
+20. **Names and descriptions stay generic.** What the document creates, or asks the reader to enter, in a system, a command, or code — attribute names, variable names (including variables in SQL or CLI commands the document gives), attribute values used as names or labels, description fields, and comment strings — describes purpose only. It never contains a threshold, period, count, ratio, or any other value that maintenance may adjust. The value lives only in the setting that holds it, so changing it never forces a rename or a rewritten description. The document's own explanation of a setting may still state its current value, as in a field table or an API limit, and a name that already exists in the system is written as it is.
+
+    | Instead of | Write |
+    |---|---|
+    | Description `Alert when calls are denied more than 3 times in 5 minutes.` | `Alert when calls are denied too often.` |
+    | Variable `expire_after_30_min` | `expire_after` |
 
 ## 3. Headings and naming
 
@@ -133,7 +147,7 @@ Each child skill inherits every rule in this guide; where they conflict, the chi
 | `doc-sop-guide` | SOP / cheat-sheet / runbook | Extends it; keeps procedures terse and command-only |
 | `doc-user-guide` | End-user operation manual | Extends it for wording and style; replaces commands with on-screen steps |
 | `doc-openapi-guide` | API documentation, OpenAPI | Extends it; text lives in code annotations, with audience-based exposure control |
-| `doc-tutorial-guide` | Tutorial | Extends it; UI steps first, a brief "why" beside key steps, result tables |
+| `doc-tutorial-guide` | Tutorial | Extends it; UI steps first, notes cited at sentence end and collected at section end, result tables |
 
 ## 7. Completion checklist
 
@@ -151,6 +165,8 @@ Each child skill inherits every rule in this guide; where they conflict, the chi
 - [ ] Each example value appears once (§2.15).
 - [ ] Identifying information uses placeholders or anonymous invented names; no secret values (§2.16).
 - [ ] Only operations within the team's responsibility; no approach contradicting a settled decision (§2.17–2.18).
+- [ ] Each screen step holds one action; chained actions follow §2.19; no step only expands a section or a drop-down list; a default value is kept with the verb "keep".
+- [ ] Names, variables, descriptions, and comment strings hold no adjustable value (§2.20).
 - [ ] An inventory / audit list holds inventory data only (§0.1), when writing one.
 - [ ] Every referenced command / script / path was verified against real files.
 - [ ] Any defect found was flagged, not documented as if it worked.

@@ -26,7 +26,7 @@
 | 待決事項呈現 | accepted | 委派工作回報 | 只列阻擋且未記錄的決策；已記錄仍阻擋者列阻擋項；factory 只在收斂階段提問且必附推薦 | decisions/pending-decisions-presentation.md |
 | 討論模式例外提醒 | accepted | 討論模式 | 只答所問；四類嚴重風險可一行提醒 | decisions/discussion-exception-reminders.md |
 | 審查分類標記 | accepted | 審查類 | 三個共用分類與判定界線；apply 前審 change 設計，apply 後審成品設計 | decisions/review-finding-tags.md |
-| 文件 skill 繼承架構與類型路由 | accepted | 文件 skill | 父層路由，子 skill 繼承並以覆寫表宣告衝突 | decisions/doc-skill-family.md |
+| 文件 skill 繼承架構與類型路由 | accepted | 文件 skill | 父層路由，子 skill 繼承並以覆寫表宣告衝突；一步一動作與通用名稱由父層定義；父層抑制「為什麼」，只有教學以註解有限度放寬 | decisions/doc-skill-family.md |
 | 規則正本歸屬 | accepted | 全部 skill | 一條規則一個正本，其他引用 | decisions/rule-ownership.md |
 | skill 檔頭的 extends 位置 | accepted | 全部 skill | extends 放 frontmatter 最外層 | decisions/skill-frontmatter-extends.md |
 | 設計提取為擴充 skill | accepted | 設計提取 | 由 factory 計劃路線載入、依指令選段；不另做 orchestrator | decisions/design-system-extraction-extension.md |

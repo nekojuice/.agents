@@ -1,9 +1,9 @@
 # orchestrator-pm 元素對照
 
 - 分支：pm
-- 對照版本：`skills/orchestrator-pm/SKILL.md` version 1.8，last_updated 2026-11-18T15:40:43
+- 對照版本：`skills/orchestrator-pm/SKILL.md` version 1.9，last_updated 2026-11-30T14:45:20
 - 讀過的檔案：`SKILL.md`、`agents/openai.yaml`、`references/authority-and-gates.md`、`references/completion-precedence.md`、`references/library-provenance.md`、`references/non-product-route.md`、`references/run-lifecycle.md`、`references/state-model.md`、`references/workspace-contract.md`、`assets/` 下十二個範本（automation、backlog、change-decision、charter、effort-ledger、library-index、milestones、requirements-comparison、review-triage、run-outcome、run-state、status）；`orchestrator-pm-readme.md` 只用於比對不一致；`peer-agent-coordination/SKILL.md` 只核對被引用的 section 5、7 與名冊、`_communication-notes.md` 是否存在；`code-review`、`explain` 只核對存在；`orchestrator-factory/SKILL.md` 只核對 § Manager handoff、§ Cross-run review queue、§ Cross-run issue backlog、§ Archive of cross-run files、`.factory` 根目錄配置、§ 5b、§ Automation、§ 7 與本 skill 自動化段、`.factory` 根目錄寫入權及撿走流程的對應
-- 狀態：已檢查，2026-11-11 移入 manager 正式文件
+- 狀態：已檢查，2026-11-30 依 1.9 更新
 
 ## 1. 摘要
 
@@ -42,7 +42,7 @@
 | E15 | 流程步驟 | 進入 PM 模式 | 見摘要步驟 1。baseline crawl 前須告知可能派多個唯讀 worker 讀程式、規格、變更文件且耗時，徵得同意與範圍限制；同意後順序為：先初始化 `.manager/` 並建立 crawl 的 manager run，再把 crawl worker 經 `pm-status-review` 派進該 run（唯讀），產出首份 `_status.md` 與 `_milestones.md`，再依證據討論憲章。同意 crawl 即授權初始化，否則等使用者明確要求才初始化。初始化只實例化正典檔範本（charter、status、milestones、backlog、library index），不複製佔位說明，直接建立而不經 `staging/`；crawl 產出的首份狀態與里程碑仍經 `staging/`。憲章方向仍需人明確確認，crawl 只提供依據 | § Enter PM mode |
 | E16 | 流程步驟 | 非產品路線的適用與宣告 | 受管對象不是程式碼（例如 skill 包、文件集）時適用；由章程或 library 決策宣告受管對象與本路線，否則由使用者明確指示、PM 記入 `_run.md`（run-state 範本有 `Route: product \| non-product` 一行） | § Non-product route；`assets/run-state.template.md` |
 | E17 | 流程步驟 | 非產品路線八步 | SKILL 本文只列一行一步，詳細規則依 `references/non-product-route.md`：1. 需求對照（預設）；2. 與使用者逐輪定案每個待確認項目；3. 異動決策，每個目標一份放 `changes/`，加索引；4. 修改：使用者檢查異動決策並指示修改後才改，PM 主動發起的修改要先停下詢問；5. 審查（預設）：reviewer 檢查修改，PM 判斷發現後才修；6. 使用者以 git diff 或等效前後對照審查，這是正式檢查點；7. manager 影響擬稿到 `staging/`，使用者檢查後套用；8. 使用者要求時 commit；結束 run 或拆出新 run。reference 開頭：預設步驟除非符合省略條件都要執行 | § Non-product route；non-product-route 開頭 |
-| E18 | 流程步驟 | 需求對照（預設） | 拆解需求，可用 `explain`；和受管對象現有內容及 library 保存的拆解紀錄比較；列衝突與設計意見，重述需求。由範本在 run 根目錄寫 `requirements-comparison.md`，每項編號，衝突表與設計意見表有使用者欄。其他工作區的佐證為選用，放 `findings/`，專案內容只留在 run。可省略：單一目標、需求明確的小修改 | non-product-route § 1 |
+| E18 | 流程步驟 | 需求對照（預設） | 拆解需求，可用 `explain`；和受管對象現有內容及 library 保存的拆解紀錄比較；列衝突與設計意見，重述需求。由範本在 run 根目錄寫 `requirements-comparison.md`，每項編號，衝突表與設計意見表有使用者欄。寫給沒打開來源的使用者讀：每條需求、元素、衝突、建議、問題都用白話寫出內容；目前規則欄寫條文在說什麼，不只寫位置；交接項號或章節號只能跟在內容後當出處，不能代替內容；只用來源、使用者或日常用語，不自造標籤；問題寫出在問什麼、不同回答會改變什麼。其他工作區的佐證為選用，放 `findings/`，專案內容只留在 run。可省略：單一目標、需求明確的小修改 | non-product-route § 1 |
 | E19 | 流程步驟 | 逐輪定案 | 使用者每輪回覆記成一節註明日期的回覆節，不改寫先前的回答；所有待確認項目定案後才寫異動決策 | non-product-route § 2 |
 | E20 | 流程步驟 | 異動決策與索引 | 每個目標一份放 `changes/`，由範本產生；`changes/_index.md` 列批次、相依、manager 影響彙總，以及撰寫異動決策時才出現的問題 | non-product-route § 3；workspace-contract § `changes/` |
 | E21 | 流程步驟 | 修改 | 使用者檢查異動決策並指示修改後才改；依受管對象自己的撰寫規範（例如版本與時間戳更新）；項目進入 `in-delivery` | non-product-route § 4 |
@@ -52,7 +52,7 @@
 | E25 | 流程步驟 | commit 與收尾 | 只在使用者要求時 commit：受管對象與 manager 正式檔分開 commit，使用者另有指示時照指示；未要求不 push。依 run-lifecycle 結束 run，或把主題拆出到新 run（見 E38） | non-product-route § 8 |
 | E26 | 邊界條件 | 非產品路線與硬規則、階段 | 所有硬規則仍適用，只有規則 3、4 帶上述例外；項目沿用既有階段但跳過 `approved-for-factory` 與 `handed-off`（`candidate` → `in-delivery` 修改中 → `verifying` 使用者審 diff 中 → `completed-pm`／`completed-human`）；每次階段變更記在 run，正典狀態變更依第 7 節經 `staging/`；產品專案維持工廠交接 | § Non-product route；non-product-route 開頭；state-model § Work item stages |
 | E54 | 流程步驟 | 接收 skill 回饋交接 | 收到的 `handoff-skill-<topic>.md` 存入 run 的 `inputs/`，從第 1 步開始；本 run 自己的 skill 筆記併入需求對照，已過第 1 步則新增一輪，不寫交接 | § Non-product route 末段 |
-| E27 | 產物格式 | 需求對照文件 | run 根目錄的 `requirements-comparison.md`，只用於非產品路線。範本標頭：Date、Status（discussing／settled）、Sources、Compared against；段落：1 Restated requirements（目標一兩句、R 編號需求）；2 Element comparison（#、Element、Current coverage、Status 為 present／partial／missing／conflict、Direction）；3 Conflicts（#、Location、Current rule、Proposed handling、User）；4 Design suggestions（#、Suggestion、User）；5 To confirm（#、Question、Suggestion）；6 Reply round <n>（日期；#、User reply、Settled as） | `assets/requirements-comparison.template.md`；workspace-contract § `changes/` |
+| E27 | 產物格式 | 需求對照文件 | run 根目錄的 `requirements-comparison.md`，只用於非產品路線。範本標頭：Date、Status（discussing／settled）、Sources、Compared against；標頭後一行註解提醒以白話寫出內容、編號只當出處；各欄提示改為寫出內容（需求附來源、目前涵蓋寫受管對象怎麼說與位置、目前規則寫條文的白話意思、問題寫在問什麼與回答的影響）；段落：1 Restated requirements（目標一兩句、R 編號需求）；2 Element comparison（#、Element、Current coverage、Status 為 present／partial／missing／conflict、Direction）；3 Conflicts（#、Location、Current rule、Proposed handling、User）；4 Design suggestions（#、Suggestion、User）；5 To confirm（#、Question、Suggestion）；6 Reply round <n>（日期；#、User reply、Settled as） | `assets/requirements-comparison.template.md`；workspace-contract § `changes/` |
 | E28 | 產物格式 | 審查彙整 | `reviews/_triage.md`，與審查報告同放 `reviews/`，只用於非產品路線。範本標頭：Date、Reports、Basis（user decisions > library decisions > change decisions）、Result、Status（discussing／fixing／closed）；段落：User decisions、Needs the user（Source、Problem、PM judgment）、Adopted（Source、Severity 高中低、Fix）、Adopted in part（Source、Severity、Verdict）、Rejected（Source、Basis）、Fix round（觸及的檔案；複查範圍，或低嚴重度措辭修正略過複查的理由）、Re-check <n>（Source、Verdict、Fix） | `assets/review-triage.template.md`；workspace-contract § `reviews/` |
 | E29 | 產物格式 | 異動決策文件 | 存於 `changes/<NN>-<target>.md`，每個修改目標一份，只用於非產品路線。範本欄位：Target（列出觸及的每個檔案）、Type（modify／add／documentation sync）、Status（proposed）、Basis；段落：Why（一到三句）、Changes 表（#、Location、Action、Content 以規則層級描述而非完整成文）、Not changed、Dependencies、Manager impact（草稿在 run 內，使用者檢查後套用；狀態與里程碑經 pm-status-review）、Acceptance（使用者在 diff 中檢查的點） | workspace-contract § `changes/`；`assets/change-decision.template.md` |
 | E30 | 流程步驟 | 請求路由 | 十種意圖：討論方向或早期想法（必要時才建 run）；問進度、缺漏、里程碑是否完成（`pm-status-review`）；看或更新里程碑與功能進度（維護 `_milestones.md`，經 `pm-status-review` 核對）；提交問題、bug、回饋或多個待辦方向（`pm-intake-triage`）；大量證據蒐集（派一或多個 `pm-investigation-worker`）；交接／派工／委派給工廠（`pm-factory-handoff`）；要求實作（說明檢查點、準備或指出已核可的交接，不實作；受管對象屬非產品路線時改走該路線）；把多個已核可候選當一批交給工廠（自動化／批次施工或等義說法，依 § Automation）；撿走 `.factory/_review-queue.md` 或 `.factory/_issue-backlog.md` 中長期未處理的條目（使用者要求，或在狀態盤點時提出；擬稿到 `staging/` 準備寫入 `_backlog.md`，使用者檢查草稿後套用，再從工廠兩份檔刪除撿走的條目並記在 run；工廠絕不自行移交這些條目）；在人指示或 peer 通知時處理工廠留下的交接檔（讀 `handoff-manager-*.md`，進度、狀態與 manager 正典訂正經 `pm-status-review` 擬稿到 `staging/`，只有新問題或候選經 `pm-intake-triage`，處理紀錄寫在 PM 自己的 run） | § Route the request |
@@ -105,6 +105,7 @@ skill 本身：
 
 ## 4. 與前版差異
 
+- 1.9（2026-11-30）：需求對照寫成不必打開來源也看得懂（來源：manager run 2026-11-30-tutorial-gui-console-feedback `requirements-comparison.md` R12、`changes/01`；審查分類 `reviews/_triage.md`）。修改：E18 加可讀性規則；E27 範本提示改為寫出內容。新增、移除元素：無。
 - 1.8（2026-11-18）：引用工作評估並新增跨 run 台帳（來源：manager run 2026-11-18-skill-expression-and-effort `requirements-comparison-effort-metrics.md` §6–§8、`changes/03`；審查分類 `reviews/_triage-effort.md`）。修改：E3 加 `work-effort-eval`；E24 非產品路線第 7 節先評估；E37 收尾先評估並擬台帳；E39 根目錄加 `_effort-ledger.md`、run 內加 `_effort.md`、`eval-effort.md`；E40、E41 正典檔加台帳；E43 加 eval worker 讀寫範圍；E52 範本加 effort-ledger。
 - 1.7（2026-11-11）：引用 skill 回饋筆記（來源：manager run 2026-11-04-next-skill-evolution `changes/06`；審查分類 `reviews/_triage-skill-feedback-loop.md`）。新增：E54。修改：E3 參考加 `skill-feedback-notes`；E39 run 內加 `skill-notes.md`、`handoff-skill-<topic>.md`。
 

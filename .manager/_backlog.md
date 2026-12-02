@@ -16,6 +16,7 @@
 | SK-FN | initiative | skill 使用後改良的回饋迴圈：新增 skill-feedback-notes，factory、manager 引用；收尾交接給 skill repo 的 manager | 2026-11-11 使用者 | verifying | 已 commit（f46066e）並沖入；試用 |
 | SK-EF | initiative | 工作時長與工作強度評估：新增 work-effort-eval，orch 工作中記錄、收尾派 eval 評估與歸因；factory、manager 自動啟用；manager 新增跨 run 台帳 | 2026-11-18 使用者 | verifying | 已 commit（cf064a2）並沖入（f3ecc2a）；試用 |
 | SK-TG | initiative | 文件 skill 的教學寫法回饋：補充改為句尾引用、段末集中且只收有價值訊息的註解；重複操作用共用步驟加自給自足卡片；只寫讀者要做的事（無暫時設定、無完成狀態）；依實際新版畫面；父層新增共用的「一步一動作」定義與「名稱與說明不含會調整的值」；需求對照寫成不必打開來源也看得懂 | 2026-11-30 skill 回饋交接與使用者 | verifying | 已 commit（06fa676）並沖入；試用 |
+| SK-SA | initiative | 新增 `security-analysis`：程式與掃描報告的風險分析、事件期間的 log 解析兩種模式，共用唯讀派工、機密與個資處理、固定報告格式與行文規則、交付前易讀性審查；三支通用腳本 | 2026-12-02 skill 交接與使用者 | verifying | 已 commit（a95d5d8）並沖入；下次資安分析時試用 |
 | SK-PR | initiative | factory 非實作工作的選用計畫路線：計畫 → 計畫審查（沿用 change review，可多輪）→ 執行；產物審查需使用者授權 | 2026-11-10 使用者 | verifying | 已 commit（e8232a9）並沖入；試用 |
 | SK-R2 | debt | 元素對照重拆時發現的殘留不一致：orchestrator-pm、pm-factory-handoff、pm-status-review、orchestrator-factory、commit-message-suggestion、peer-agent-coordination 與兩份 readme（正文在各對照 §3） | 2026-11-02 元素對照 | inbox | 下一輪修改 skill 時併入 |
 

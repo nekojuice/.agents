@@ -31,3 +31,4 @@
 | pm | pm-intake-triage | pm/pm-intake-triage.md |
 | pm | pm-investigation-worker | pm/pm-investigation-worker.md |
 | pm | pm-status-review | pm/pm-status-review.md |
+| other | security-analysis | other/security-analysis.md |

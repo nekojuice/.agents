@@ -31,6 +31,7 @@
 | skill 檔頭的 extends 位置 | accepted | 全部 skill | extends 放 frontmatter 最外層 | decisions/skill-frontmatter-extends.md |
 | 設計提取為擴充 skill | accepted | 設計提取 | 由 factory 計劃路線載入、依指令選段；不另做 orchestrator | decisions/design-system-extraction-extension.md |
 | Tailwind 為通用樣式表達語言 | accepted | 設計提取與品牌 skill | 樣式一律 Tailwind 語法，含非 CSS 媒介；token 為數值唯一來源 | decisions/tailwind-style-notation.md |
+| 資安分析為單一 skill、兩種模式 | accepted | 資安分析 | 風險分析與事件 log 解析合成一個 skill；建議 manager 執行不強制；自動啟用加啟用閘；固定報告格式與行文規則，交付前易讀性審查；只收三支通用腳本 | decisions/security-analysis.md |
 
 ## Skill element maps
 

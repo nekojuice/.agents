@@ -1,6 +1,6 @@
 # Milestones and Progress Ledger
 
-Updated: 2026-11-30
+Updated: 2026-12-02
 
 > Durable progress ledger. Status glyphs project the canonical work-item stages (see state-model), not a second vocabulary. Change a status only on evidence, during status reconciliation.
 > ✅ done　🟡 in progress　⬜ not started　⚠️ transitional (usable stand-in, proper solution pending)
@@ -15,7 +15,7 @@ Updated: 2026-11-30
 | M4 | pm 與 factory 協調、自動化 | 實作 | ✅ | commit 481d881、576d71a；run 2026-11-02-pm-factory-coordination | 2026-11-02（使用者指示沖入後 commit） |
 | M5 | 非產品路線工作流程規範化 | 實作 | ✅ | commit f668f77、ce63c61；run 2026-11-02-non-product-route-workflow | 2026-11-02（使用者指示沖入後 commit） |
 | M6 | factory 插入 agent E2E review | 實作 | 🟡 | commit aecd92e、6bccacb、981f2af、d731431；run 2026-11-03-agent-e2e-review、2026-11-04-e2e-review-surfaces-recipes、2026-11-04-skill-feedback-round；commit 0210cc7、9ebb2e1 | 第一階段試用成功（2026-11-04），整體未驗收 |
-| M7 | 下一版 skill 進化：orchestrator-helper、factory 討論與收斂、成品設計檢查、非實作計畫路線、skill 回饋迴圈、工作評估、教學寫法回饋 | 實作 | 🟡 | commit 82af4c8、e8232a9、f46066e、cf064a2、06fa676；run 2026-11-04-next-skill-evolution、2026-11-18-skill-expression-and-effort、2026-11-30-tutorial-gui-console-feedback | 未 |
+| M7 | 下一版 skill 進化：orchestrator-helper、factory 討論與收斂、成品設計檢查、非實作計畫路線、skill 回饋迴圈、工作評估、教學寫法回饋、資安分析 | 實作 | 🟡 | commit 82af4c8、e8232a9、f46066e、cf064a2、06fa676、a95d5d8；run 2026-11-04-next-skill-evolution、2026-11-18-skill-expression-and-effort、2026-11-30-tutorial-gui-console-feedback、2026-12-02-security-risk-analysis-skill | 未 |
 
 ## Feature progress
 
@@ -34,6 +34,7 @@ Updated: 2026-11-30
 | skill 回饋迴圈 | ✅ | ✅ | ✅ | 🟡 | skill-feedback-notes 1.0 已建立並沖入，待試用 |
 | 工作時長與工作強度評估 | ✅ | ✅ | ✅ | 🟡 | work-effort-eval 1.0 已 commit 並沖入，待試用 |
 | 教學寫法回饋 | ✅ | ✅ | ✅ | 🟡 | doc-general-guide 1.3、doc-tutorial-guide 1.1、doc-user-guide 1.3、orchestrator-pm 1.9 已 commit 並沖入，待試用 |
+| 資安分析 | ✅ | ✅ | ✅ | 🟡 | security-analysis 1.0 已 commit 並沖入，待試用 |
 
 ## In progress
 
@@ -48,6 +49,7 @@ Updated: 2026-11-30
 | SK-EF | 實作 | M7 | verifying | run 2026-11-18-skill-expression-and-effort；`changes/_index-effort.md`、`reviews/_triage-effort.md` |
 | SK-FN | 實作 | M7 | verifying | run 2026-11-04-next-skill-evolution；`changes/_index-skill-feedback-loop.md`、`reviews/_triage-skill-feedback-loop.md` |
 | SK-TG | 實作 | M7 | verifying | run 2026-11-30-tutorial-gui-console-feedback；`changes/_index.md`、`reviews/_triage.md` |
+| SK-SA | 實作 | M7 | verifying | run 2026-12-02-security-risk-analysis-skill；`changes/_index.md`、`reviews/_triage.md` |
 
 ## Backlog / not started
 

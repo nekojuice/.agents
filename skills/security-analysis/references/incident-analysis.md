@@ -1,0 +1,182 @@
+# Incident mode
+
+Logs from an incident period: answer what the attacker did, what succeeded, what data was taken, and what else must be requested, then deliver a report.
+
+Typical evidence: web server access logs (often W3C extended format), application logs, application error logs. Optional host evidence: command history from a compromised host, operating-system event logs. Typical architecture: several forwarding layers, such as a reverse proxy or WAF, a front-end site that forwards requests, and a back-end API.
+
+## 1. Preparation
+
+### 1.1 Evidence list
+
+List the evidence before reading any of it in full:
+
+| File | Host role | Type | Lines | Time zone | Period covered |
+| --- | --- | --- | --- | --- | --- |
+| `<evidence>/<host>/<file>` | Back-end API | Web server access log | `<n>` | UTC | `<start–end>` |
+| `<evidence>/<host>/<file>` | Front-end site | Application log | `<n>` | Local | `<start–end>` |
+
+- Web server access logs are often in UTC. Convert to local time, and note that one UTC day file spans two local dates.
+- Record each host's own address in its log and its main client addresses, to see who forwards to whom.
+- Hash every evidence file and record the hashes in the evidence list.
+
+### 1.2 Environment premises
+
+Confirm with the user and write them as section 0 of the plan:
+
+- Whether environments are isolated and whether they may reuse the same addresses. If they may, an address in one environment does not identify the same host in another.
+- Whether each environment is internet-facing, and whether the attack may have hit several environments.
+- Environment facts the user states (permissions, reachability) are premises, not open questions.
+
+### 1.3 Question list
+
+Each question names its main source; workers answer these.
+
+| # | Question | Main source |
+| --- | --- | --- |
+| 1 | Did any write endpoint (upload, create, update, delete) return 2xx? | Back-end access log |
+| 2 | Where did back-end requests come from: which forwarder, which network? | Back-end client addresses |
+| 3 | What did the attacker do on the front end: entry point, paths, user agent, times, forwarded or not? | Front-end access and application logs |
+| 4 | Can the real source address be found (forwarded-for headers)? | Front-end application log |
+| 5 | Did sensitive endpoints (personal data, identity documents, accounts, one-time codes) succeed? | Back-end access and error logs |
+| 6 | Any web shell, executable upload or access, or known IOC hit? | All |
+| 7 | Do actions recorded elsewhere (for example a command history aimed at this environment) have matching entries here? | Command history and access logs |
+| 8 | Which customer data may have leaked? | Inference, §3.6 |
+
+Adapt the list to the incident; keep one main source per question.
+
+## 2. Dispatch
+
+One worker per evidence source; each writes a findings file and a CSV of attacker requests.
+
+| Worker | Reads | Does | Writes |
+| --- | --- | --- | --- |
+| Front end | Front-end access and application logs | Every attacker request; forwarding targets and upstream results; real source address; IOC hits; unexpected client addresses | `findings/<front-end>.md`, `work/restricted/front-end-attacker.csv` |
+| Back end | Back-end access and error logs | Every write request in the attack period and its status; client address classes; sensitive endpoint results; error log matched to access log line by line | `findings/<back-end>.md`, `work/restricted/back-end-attacker.csv` |
+| Cross-check | Other sources' command history and access logs | For each action aimed at this environment, find the matching access entry (±3 minutes, path or port matching): matched, not matched, or not covered by the logs | `findings/<cross-check>.md`, `work/restricted/cross-check.csv` |
+| Dedupe and draft | The other workers' outputs and earlier deliveries | Classify every conclusion as new, strengthened, corrected, or already delivered; draft the deliverable files | `work/restricted/dedupe.csv`, drafts in `work/drafts/` |
+
+Request CSVs keep raw paths and query strings, which can contain real customer identifiers, so they live in `work/restricted/`. Findings files and drafts outside that folder use hash tags instead.
+
+Plan only the source workers whose evidence exists; without host evidence there is no cross-check worker. The dedupe worker starts only after the plan's other workers finish and the orchestrator has spot-checked them. The orchestrator writes the deliverable folder from the drafts.
+
+Findings file structure for every incident worker: a short summary; then one section per assigned question number, each with the answer in one plain sentence that states the consequence, the verdict, the confidence, and the evidence as `file:line`; then "Out of scope but adjacent"; then what was covered, what was not and why, and whether secrets were encountered.
+
+CSV columns:
+
+```text
+front end / back end: LocalTime,UtcTime,Source,Line,Method,Path,Query,Status,TimeTaken,UserAgent,ClientAddress,Reason,Confidence[,ErrorLogLine]
+cross-check:          SourceLine,LocalTime,Command,Target,LogMatch,MatchLine,Status,Conclusion
+```
+
+### Verdicts
+
+| Verdict | Meaning |
+| --- | --- |
+| Proven | The log shows it happened. With a request but no response content, write "Proven (request)" |
+| Inferred | Several pieces of evidence point to it, without direct proof |
+| No evidence | The available logs cannot decide it |
+| Needs confirmation | State what is missing and who can confirm it |
+
+Attacker requests are never identified by time alone: normal traffic runs in the same period. Combine user agent, path pattern, parameter values, and status codes, and write the basis.
+
+A status code proves the response, not the business result. Write the level the evidence reaches: the request was seen; the upstream response is confirmed (§3.3); the business result is confirmed (application transaction records, database records, files on the host); the data content is confirmed (response content). A write or a leak is Proven only at the level that shows it; below that it is Proven (request) or Inferred, and the missing level goes to data requests.
+
+## 3. Parsing methods
+
+These are methods, not scripts: log formats and architectures differ per project, so write the script for the evidence at hand.
+
+### 3.1 W3C extended format
+
+- Take column positions from the `#Fields:` header; never hard-code them. A file may rewrite its header mid-way, so re-read it whenever it appears.
+- Skip other `#` lines and blank lines; split data lines on spaces.
+- Lower-case paths before comparing: attackers often send both cases.
+
+### 3.2 User-agent fingerprints
+
+- Group by user agent: count, time range, representative paths, confidence.
+- Forged user agents (outdated versions, missing parts, a bare `Mozilla/5.0`) and script clients (HTTP libraries, command-line tools) are leads; a bare user agent needs matching paths before it decides anything.
+- Count normal customers' calls to the same endpoint as a baseline, so anomalies stand out.
+
+### 3.3 Front-end forwarding to back-end access log
+
+- If the front-end application log records forwarding targets (an HTTP client's outgoing request line), take the method and path.
+- Match back-end access lines whose client address is the forwarder on the key "UTC second + method + lower-case path", allowing ±1 second when needed. One second may hold several identical requests, so allow one-to-many. When the candidates differ in status, or normal traffic shares the key, keep the whole candidate set and cap the confidence at 69.
+- Only a match supports "the upstream returned 200"; the front end's own 200 does not.
+
+### 3.4 Error log to access log
+
+- A failing call leaves an exception in the error log (missing field, wrong path). A 2xx in the access log with no matching exception supports that the handler returned without an exception; it does not prove the business result (background jobs, errors caught without logging).
+- Exception messages often contain server paths, which help locate where a write landed.
+- Error log entries may carry another request's body; match on time and path together.
+
+### 3.5 Write behavior
+
+- List every attacker POST, PUT, PATCH, and DELETE with 2xx.
+- Look for upload → list → delete sequences; writes minus deletes gives an upper bound on files left behind.
+- Access logs do not record uploaded file names, and success leaves no error entry, so the names and locations of written files are Needs confirmation, to be checked on the host.
+- A single-page-app fallback returns 200 for paths that do not exist; that is not evidence a file exists.
+
+### 3.6 Data leak inference: first-seen identifiers
+
+When logs do not record response content:
+
+1. Find customer identifiers (case numbers, ID-number formats) in attacker requests with regular expressions; exclude the attacker's own test values.
+2. For each identifier, check whether it appeared in normal traffic before the attacker first used it.
+3. Find the first 2xx of each list-type endpoint, and check whether real identifiers first appear in attacker requests shortly after it.
+4. Closely following, and never seen in normal traffic before: infer that the list leaked.
+5. In every output, write identifiers as a keyed hash prefix (SKILL.md, Sensitive data); original values and the key go only to the restricted folder.
+
+### 3.7 What each user agent obtained
+
+Take every attacker request that matched an upstream 200 (§3.3) and count "method + normalized path" per user agent. Normalize by replacing path segments that contain digits with `{id}`.
+
+### 3.8 Protection in log-only mode
+
+- When a protective component (WAF, allow-list, rate limit) has a log-only mode, count its warnings inside the attack period and in normal traffic.
+- Use the warnings on normal traffic to estimate what switching to blocking would affect.
+- Confirm which mode production runs from the deployed version's configuration, not the main line.
+
+### 3.9 Source address
+
+- Find which layer overwrites the forwarded-for header and which passes it on. Taking the first value can be forged by the client.
+- When every client address is a proxy, the real source can only come from the proxy or WAF logs.
+
+### 3.10 Code evidence
+
+- For a suspected flaw, read the deployed code with `git show <deployed-ref>:<path>`, not the working tree.
+- Ignore line-ending differences when comparing.
+
+### 3.11 Host evidence (optional)
+
+- Collection on the host is done by the user or the operations team, read-only: export original files, record the host's time zone and boot time, hash every file into a manifest, then pack and hash the package.
+- Prefer exporting originals for anything to be analyzed; for yes/no questions, ask for a one-line query run on the spot and its text output.
+
+## 4. Victim levels
+
+| Level | Meaning |
+| --- | --- |
+| L1 Operated | Commands ran on the target, or a query response is in evidence |
+| L2 Connection attempted | Connection or login attempts, outcome unknown |
+| L3 Credentials leaked and reachable | Valid credentials or keys leaked, and the target is reachable |
+| L4 Credentials leaked, reachability unknown | Credentials leaked; network reachability unknown |
+| L5 Only reconnoitered | Appears only in scan results, configuration files, or network enumeration |
+
+## 5. Data requests
+
+When evidence is missing, write what to request, from whom, and which question it answers. Group requests by the responsible team.
+
+| Data | How | Note |
+| --- | --- | --- |
+| Access logs of every site on each host, plus the web server's own error logs | Export originals | From before the incident to the request date; check whether bytes sent are recorded |
+| Application logs | Export originals | All levels, not only errors |
+| Reverse proxy or WAF access logs | Export originals | The only source of real client addresses; confirm how forwarded-for is handled |
+| Operating-system event logs | A one-line filter run on the spot, text output returned | Only for yes/no answers; export the period if something suspicious appears |
+| File changes | A one-line query on the spot | Given folder and period; path, size, created and modified times |
+| Account and transaction changes | Database query | Not in logs; requested separately |
+| Leaked list | The data owner answers which records the attacker's requests could have returned, from audit records, a snapshot of that time, or a reviewed read-only query | Substitute when response content is not logged. Never replay the attacker's input. State the point in time the data reflects: current data does not show what was there during the attack |
+
+Agree in advance how logs containing secrets or personal data are transferred and stored.
+
+## 6. Delivery
+
+Each round's delivery is handed over when the round ends, so each round gets a new deliverable folder; earlier folders are never changed. Corrections to an earlier delivery go into the new delivery's difference section in its `README.md`, not into the old folder. The folder layout is in `references/report.md`.

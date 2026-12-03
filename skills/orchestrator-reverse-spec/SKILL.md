@@ -15,8 +15,8 @@ description: >-
 disable-model-invocation: true
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.1"
-  last_updated: "2026-10-20T15:44:36"
+  version: "1.2"
+  last_updated: "2026-12-03T08:52:06"
 ---
 
 # orchestrator-reverse-spec
@@ -106,6 +106,7 @@ Create a run only when leaving discuss into real work. When creating the first r
 
 - `slug`: lowercase `[a-z0-9-]+`, no spaces or non-ASCII. Only the orchestrator creates the run dir; workers never create sibling runs.
 - If the dir exists: resuming -> reuse (read `_status.md` first); new topic -> pick a new slug, do not overwrite.
+- Deliverables for the user, when the user gives no output path, go in the run's `deliverables/` folder per `deliverables-guide`.
 
 **Control files (orchestrator-owned):**
 

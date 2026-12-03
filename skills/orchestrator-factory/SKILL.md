@@ -14,8 +14,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Cursor Grok 4.5, Codex GPT-5, Claude Code Opus 5.5
-  version: "1.16"
-  last_updated: "2026-11-18T15:40:43"
+  version: "1.17"
+  last_updated: "2026-12-03T08:47:50"
 ---
 
 # orchestrator-factory
@@ -235,6 +235,7 @@ Under factory mode only:
 ### What belongs here
 
 - Orchestration state, dispatch plans, worker results, verify reports, cross-worker memory.
+- Deliverables for the user, when the user gives no output path, in the run's `deliverables/` folder per `deliverables-guide`.
 - **Not** product source code (that stays in normal project paths).
 - **Not** a substitute for `openspec/**` specs or change packages.
 - Verify reports under `run_dir` are allowed only via the factory overrides above — nowhere else in the repo as “check scratchpads”.

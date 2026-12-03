@@ -10,8 +10,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.0"
-  last_updated: "2026-11-05T11:49:00"
+  version: "1.1"
+  last_updated: "2026-12-03T08:47:50"
 ---
 
 # orchestrator-helper
@@ -53,3 +53,5 @@ whoever set it.
   require.
 - Dispatch workers when the work calls for it.
 - Communicate with the manager or factory as the work requires.
+- When the work produces a deliverable for the user and neither the user nor the contract
+  gives an output path, follow `deliverables-guide`.

@@ -12,8 +12,8 @@ description: >-
 disable-model-invocation: true
 metadata:
   author: Codex GPT-5.6-Sol, Claude Code Opus 4.8, Claude Code Opus 5.5
-  version: "1.9"
-  last_updated: "2026-11-30T14:45:20"
+  version: "1.10"
+  last_updated: "2026-12-03T08:47:50"
 extends: pm-status-review, pm-intake-triage, pm-factory-handoff, pm-investigation-worker, peer-agent-coordination
 ---
 
@@ -50,6 +50,7 @@ Read these when their topic becomes active:
 - On the Non-product route, read [references/non-product-route.md](references/non-product-route.md).
 - When the work involves changing a skill, making a skill, or tracking a skill's quality, follow `skill-feedback-notes`.
 - When a run is created, record `_effort.md` per `work-effort-eval` and evaluate at closing. When the user says not to use it, record that in `_run.md` and stop.
+- When a run produces a deliverable for the user and the user gives no output path, follow `deliverables-guide`.
 
 ## Enter PM mode
 

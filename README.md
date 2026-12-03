@@ -208,6 +208,7 @@ flowchart TD
 | `orchestrator-helper` | 自製 | 是 | 輔助指揮者：依工作當下的契約接手任何工作，持有自己的簡單脈絡；使用者，或經授權的 manager、factory 可發動 |
 | `skill-feedback-notes` | 自製 | 是 | skill 改良回饋筆記：工作涉及改 skill、製作 skill 或追蹤 skill 品質時記錄指正，收尾交給 skill repo 的 manager |
 | `work-effort-eval` | 自製 | 是 | 工作時長與負擔評估：總指揮工作中記錄，收尾由 eval 工作者評估整段工作流程並歸因 |
+| `deliverables-guide` | 自製 | 是 | 交付資料夾規範：使用者沒指定路徑時，run 下 `deliverables/` 的命名、版本、索引與可放內容 |
 | `decision-support` | 自製 | 是 | 把糾纏的決策拆成獨立節點，逐節點權衡與推薦 |
 | `explain` | 自製 | 是 | 把目標拆成摘要與元素清單 |
 

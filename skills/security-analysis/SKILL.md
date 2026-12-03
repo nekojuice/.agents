@@ -14,8 +14,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.0"
-  last_updated: "2026-12-02T18:44:51"
+  version: "1.1"
+  last_updated: "2026-12-03T10:19:45"
 ---
 
 # security-analysis
@@ -31,20 +31,33 @@ Pick the mode from the material and the question the user gives. Ask only when b
 
 ## Hosting
 
-Running inside a manager orchestrator run (`orchestrator-pm`) is recommended: it already provides run state, worker dispatch fields, and staging. It is not required. A factory run, an `orchestrator-helper` run, or a plain session may use this skill. Without a run, create a work folder.
+Running inside a manager orchestrator run (`orchestrator-pm`) is recommended: it already provides run state, worker dispatch fields, and staging. It is not required. A factory run, an `orchestrator-helper` run, or a plain session may use this skill. Without a run, create a work folder (see Required for safety for where).
 
-In a manager run, workers are dispatched as `pm-investigation-worker`: this skill's worker brief is their required format and constraints, every findings, CSV, and draft path is listed as an assigned artifact, the verdict is the status, and confidence uses the 0–100 scale here. "The run's notes" means the host's state file (`_run.md` in a manager run); without a host, `work/notes.md`.
+In a manager run, workers are dispatched by default as `pm-investigation-worker`: by default this skill's worker brief is their required format and constraints, every findings, CSV, and draft path is listed as an assigned artifact, the verdict is the status, and confidence uses the 0–100 scale here. "The run's notes" means the host's state file (`_run.md` in a manager run); without a host, `work/notes.md`.
 
-Whatever the host, keep four areas apart inside the run:
+### Required for safety
+
+These hold in every host and are never traded for a host convention:
+
+- Restricted material (real personal data, the alias table, anything the user agreed to keep in plaintext) is kept apart from everything else, in a restricted area.
+- Evidence, the work area, and every restricted area stay out of version control (an ignore rule, or a location outside the repository).
+- Evidence and the work area are never copied into a deliverable. Restricted material never goes into the files given out; restricted material that accompanies a delivery sits only in the version folder's `restricted/`.
+- The hash key is never handed over.
+- The work folder lives outside the target repositories, so analysis never changes the user's working tree: either in the project's manager or factory run, or outside the project, such as the desktop, the downloads folder, or a temporary folder.
+- Outside the project, check before writing anything whether the folder is inside a git repository (`git -C <folder> rev-parse --is-inside-work-tree`, which also catches a repository in a parent folder). If it is, stop and ask the user to confirm the location first.
+
+### Default layout
 
 | Area | Holds |
 | --- | --- |
 | `inputs/` | Original scan files or log copies, extracted copies, batch files |
 | `findings/` | One file per worker |
-| `work/` | Backups, intermediate files, worker drafts, the orchestrator's notes; worker CSVs that hold raw requests or identifiers go in `work/restricted/` |
-| `deliverables/` | Only the files handed to the user; restricted material in a `restricted/` folder inside the deliverable (risk mode: `deliverables/restricted/`; incident mode: one inside each round's folder) |
+| `work/` | Backups, intermediate files, worker drafts, the orchestrator's notes; request CSVs, the alias table, and the hash key in `work/restricted/` |
+| `deliverables/` | One version folder per delivery, per `deliverables-guide`; restricted material in that folder's `restricted/`. Without a host run, the same layout under the work folder |
 
-The work folder lives outside the target repositories, so analysis never changes the user's working tree. It must not be committed: when the host run is under version control, keep `inputs/`, `work/`, and every `restricted/` folder out of it (an ignore rule, or a location outside the repository).
+Delivery folders follow `deliverables-guide` unless the user says otherwise. Every other folder and file name, the dispatch plan's format, the verdict words, the worker type, and the form of the worker brief are defaults. When the host run has its own conventions for these, follow them.
+
+Two things hold whatever the names. A restricted area under another name is still the restricted area. A worker brief merged with the host's common rules keeps every rule in Required for safety and Sensitive data, and the brief's Read-only and Sensitive data sections.
 
 ## Activation gate
 
@@ -66,16 +79,28 @@ Requirements the user adds while workers are running go into the next round. Do 
 
 ## Sensitive data
 
-- Secret values (passwords, tokens, keys, connection strings) never appear in any file, report, or reply. Write only the location (`file:line`), the key name, and the fact that a plaintext secret exists.
-- Never use a secret value as a search argument, even locally.
-- Read configuration files through `scripts/mask_secrets.py`. When any tool output shows a secret anyway, do not copy it anywhere; workers state in their report whether they encountered one.
-- Real personal data (names, ID numbers, phone numbers, email, account numbers, addresses, case contents) goes only into a `restricted/` folder, which carries a README saying it must not be passed on. Elsewhere write `real customer data, see file:line`, or tag an identifier with a keyed hash prefix: the first 8 hex digits of HMAC-SHA256 with a random key generated for the run. The key stays in `work/restricted/` and is never handed over; the tag-to-value table lives only in a `restricted/` folder. A plain hash is not enough: identifiers such as ID or phone numbers have few possible values and can be recovered by trying them all. Test values the attacker typed may be written as they are.
-- The orchestrator generates the key after authorization and before dispatch, and gives workers its path. Normalize an identifier before tagging it (remove spaces and separators, upper-case letters, convert full-width characters to half-width), so every worker gets the same tag for the same value.
-- Scan documentation for secrets even when the documentation repository is otherwise out of scope: READMEs and deployment notes often record credentials.
+One rule per line; each applies to whoever takes the action.
+
+- **Secret values** (passwords, tokens, keys, connection strings) never appear in any file, report, or reply. Write only the location (`file:line`), the key name, and the fact that a plaintext secret exists.
+- **Plaintext exception.** Plaintext secrets may go into the restricted area only in an extreme incident that truly needs them, such as a list of exposed secrets to rotate. Before writing any, the orchestrator explains the purpose and scope to the user and gets their explicit agreement. Record the agreement, its scope, and its date in the run's notes.
+- **Searching.** Never use a secret value as a search argument, even locally.
+- **Configuration files** are read through `scripts/mask_secrets.py`.
+- **Source code.** When printing source, filter string literals out (replace each with its length) or mask them with a script written for the case. A secret hard-coded in code is recorded by location only.
+- **Printing personal data.** When a tool's output may show personal data, such as reading a restricted file or a column of names, filter the columns or print counts instead of values.
+- **Shown but not written.** A secret or personal data that shows only in tool output and is written nowhere: the worker reports it, and the orchestrator records it in the run's notes. Once written to a file outside the restricted area, or to a reply, it is a leak: tell the user.
+- **Personal data** (names, ID numbers, phone numbers, email, account numbers, addresses, case contents) goes only into the restricted area, which carries a README saying it must not be passed on, and into request CSVs at the work path the dispatch assigns. Elsewhere write `real customer data, see file:line`, or an identifier's tag or alias (next two lines). Test values the attacker typed may be written as they are.
+- **Tags between workers.** Workers tag an identifier with a keyed hash prefix: the first 8 hex digits of HMAC-SHA256 with the run's key. A plain hash is not enough: identifiers such as ID or phone numbers have few possible values and can be recovered by trying them all. Normalize an identifier before tagging it (remove spaces and separators, upper-case letters, convert full-width characters to half-width), so every worker gets the same tag for the same value.
+- **Hash key.** The orchestrator generates a random key after authorization and before dispatch, keeps it in the work area (default `work/restricted/`), and gives workers its path.
+- **Aliases in deliverables.** Deliverables name real identifiers with simple aliases numbered in order, such as "Case 01", because readers cannot tell hash tags apart. The orchestrator assigns them when writing the deliverable and keeps one alias table for the run in the work area (default `work/restricted/`), so the same value keeps the same alias in every round. Each delivery's `restricted/` holds the rows that delivery uses.
+- **Replies** to the user name no secret values and no real personal data; give the path instead.
+- **Channels.** Restricted files are never sent through push tools to other devices, such as a phone.
+- **Recipients.** Record who received restricted material in the restricted area's README, in the run's notes, and in the Recipients column of the deliverables index.
+- **Original evidence** and `inputs/` are handled as restricted material: never copied into a deliverable, never pushed or sent.
+- **Documentation.** Scan documentation for secrets even when the documentation repository is otherwise out of scope: READMEs and deployment notes often record credentials.
 
 ## Dispatch
 
-- Every worker except the readability reviewer receives `assets/worker-brief.md` with its placeholders filled; the rest stays as written, and the other mode's section may be removed. Its own instruction states only what differs: scope, questions, output paths, and the sections of the mode reference it must read before starting (for example the parsing methods for its log source, or dependency triage for a dependency batch).
+- Every worker except the readability reviewer receives `assets/worker-brief.md` with its placeholders filled; the rest stays as written unless merged with the host's common rules (Hosting), and the other mode's section may be removed. Its own instruction states only what differs: scope, questions, output paths, and the sections of the mode reference it must read before starting (for example the parsing methods for its log source, or dependency triage for a dependency batch).
 - Workers write only their findings, CSV files, and drafts under `work/`. The orchestrator writes every deliverable.
 - Workers report out-of-scope but adjacent findings in a separate section; these are often the most valuable.
 - How to split the work is mode-specific: see each reference. The plan states which workers wait for others (for example the architecture worker after the theme axis, the incident dedupe worker after the source workers).
@@ -106,7 +131,7 @@ The score is confidence in the verdict given, not the likelihood that a flaw or 
 
 ## Deliverables
 
-- A deliverable already handed over is never modified. A deliverable not yet handed over is updated in place to show the current full picture. A risk report counts as handed over only when the user says it is final or has been passed on; until then it is a draft the user may comment on. An incident round counts as handed over when the round ends, unless the user asks to see a draft first. When a deliverable is handed over, record its file name and date in the run's notes.
+- Each delivery is a version folder per `deliverables-guide`, unless the user names a path. A deliverable already handed over is never modified. A deliverable not yet handed over is updated in place to show the current full picture. A risk report counts as handed over only when the user says it is final or has been passed on; until then it is a draft the user may comment on. An incident round counts as handed over when the round ends, unless the user asks to see a draft first. When a deliverable is handed over, record its file name and date in the run's notes.
 - Hand over by naming the files to give out. When packing or copying a deliverable, leave `restricted/` out and tell the user it is kept separately; restricted material goes only to the recipients the user names.
 - Before handing over, check every file being given out, not only worker output: no secret values, no real personal data, no hash key, and no file from a `restricted/` folder in the list.
 - Content never carries revision marks such as "corrected on" or "added this round". When an earlier delivery exists, a separate section states the difference from it.
@@ -128,6 +153,8 @@ The score is confidence in the verdict given, not the likelihood that a flaw or 
 - When the console garbles non-ASCII output, write the output to a UTF-8 file and read the file.
 - A shell heredoc can turn backslash sequences in paths (`\0`, `\a`) into control characters; write such files with an editor tool or handle bytes in the script.
 - Stream or grep large files; never read them whole into the conversation.
+- Some logs have very long lines: cut every printed line to a fixed length, or one grep hit floods the output.
+- Count line numbers by reading bytes and splitting only on LF. Text-mode readers in many tools and editors also break on a lone CR, which shifts line numbers when field contents hold CR.
 - Before changing a report with a script, back it up to `work/` and assert that each anchor being replaced is unique; stop if it is not.
 
 ## Feedback and evaluation

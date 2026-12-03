@@ -14,8 +14,8 @@ Rules 1, 6, 7, 9, and 10 apply to every deliverable in both modes. Rules 2–5 a
 6. **No process internals.** No worker names or codes, round codes, run paths, or work-file lists. The origin of an item is written as code review, scanner, or both. Work files stay in the run's notes.
 7. **No revision marks.** Text states only the current conclusion, never "corrected on", "added this round", or inline change tags. When an earlier delivery exists, a separate section "Difference from the previous delivery" lists what changed; without one, the section is absent.
 8. **Counts come from the summary table.** Never type counts by hand; the counts in the conclusion summary (§2) are copied from the overview and the summary table and checked by hand before handover. `scripts/report_check.py` checks that the overview counts equal the table. The overview header is severity, the status emoji in legend order, then total; a total row is optional.
-9. **Each file states its scope first.** The first sentence of every deliverable says what it covers and how it relates to the other files (for example: "Every item here is already fixed in development and takes effect on release; shared problems are in the main report").
-10. **No secret values, no real personal data** outside the restricted folder (SKILL.md, Sensitive data).
+9. **Each file states its scope first.** Each deliverable opens with its date and version line (`deliverables-guide`); the first sentence after it says what it covers and how it relates to the other files (for example: "Every item here is already fixed in development and takes effect on release; shared problems are in the main report").
+10. **No secret values, no real personal data** outside the restricted folder. Real identifiers appear as simple aliases such as "Case 01", never as hash tags (SKILL.md, Sensitive data). A `file:line` locates evidence for whoever holds it; it is not a link the reader must open.
 
 ### 1.1 Status legend
 
@@ -85,6 +85,8 @@ An item's severity is the assessment before any fix; its status shows whether it
 
 ## 2. Risk mode deliverables
 
+Each delivery is a version folder under `deliverables/` per `deliverables-guide`; restricted material goes in its `restricted/`.
+
 | File | Content | When |
 | --- | --- | --- |
 | Main report | All items except those that belong only in the production report, with development as the baseline; status and placement follow `references/risk-analysis.md` §6, and each item's Production field shows where it applies | Always |
@@ -112,18 +114,18 @@ Then the readability review (SKILL.md, Deliverables) reads it.
 
 ## 3. Incident mode deliverables
 
-One folder per round under `deliverables/` (template: `assets/incident-report.template.md`). File names are defaults; when translated, keep the number prefixes and order.
+One version folder per round under `deliverables/`, per `deliverables-guide` (template: `assets/incident-report.template.md`). File names are defaults; when translated, keep the number prefixes and order.
 
 | File | Content |
 | --- | --- |
-| `README.md` | Scope, sources, reading order, time zone and line-number rules, environment premises; one line each on what verdicts, confidence scores, victim levels, and priorities mean; the difference from the previous delivery, only when one exists |
+| `README.md` | Scope, sources, reading order, time zone and line-number rules, environment premises; one line each on what verdicts, confidence scores, victim levels, and priorities mean; from the second round on, the background: the facts from earlier rounds this delivery depends on, in 3–5 plain sentences; the difference from the previous delivery, only when one exists |
 | `00-urgent-notice.md` | One page: proven facts, immediate actions ordered by priority, items the operations team must confirm (about six at most) |
 | `01-conclusions.md` | Impact assessment first (how serious, what was taken, what succeeded), then the answer to each question |
 | `02-victims.md` | Victim targets by level (`references/incident-analysis.md` §4), with verdict and confidence |
 | `03-timeline.md` | From first reconnaissance to last activity; cross-environment interleaving when relevant |
 | `04-iocs.md` | The full current list of indicators; the ones new since the previous delivery are listed in the README's difference section |
 | `05-pending-and-requests.md` | Needs confirmation items and data requests, grouped by responsible team |
-| `restricted/` | Real identifiers, impersonated customers, where secrets appear in logs (file and line only); with a README saying it must not be passed on |
+| `restricted/` | The alias table, real identifiers, impersonated customers, where secrets appear in logs (file and line only, unless the user agreed to the plaintext exception in SKILL.md, Sensitive data); with a README saying it must not be passed on and recording who received it |
 
 - A conclusion is not a retelling of known facts: answer impact first.
 - Each item in victims, timeline, and IOCs is one line or one short block; when a field list is needed, use verdict, confidence, scenario, location, evidence, and recommended action from the item fields above rather than a wide table.

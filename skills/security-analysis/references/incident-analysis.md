@@ -2,7 +2,7 @@
 
 Logs from an incident period: answer what the attacker did, what succeeded, what data was taken, and what else must be requested, then deliver a report.
 
-Typical evidence: web server access logs (often W3C extended format), application logs, application error logs. Optional host evidence: command history from a compromised host, operating-system event logs. Typical architecture: several forwarding layers, such as a reverse proxy or WAF, a front-end site that forwards requests, and a back-end API.
+Typical evidence: web server access logs (often W3C extended format), application logs, application error logs, and database tables where the application logs its requests, sometimes with request and response bodies. Optional host evidence: command history from a compromised host, operating-system event logs. Typical architecture: several forwarding layers, such as a reverse proxy or WAF, a front-end site that forwards requests, and a back-end API.
 
 ## 1. Preparation
 
@@ -17,7 +17,7 @@ List the evidence before reading any of it in full:
 
 - Web server access logs are often in UTC. Convert to local time, and note that one UTC day file spans two local dates.
 - Record each host's own address in its log and its main client addresses, to see who forwards to whom.
-- Hash every evidence file and record the hashes in the evidence list.
+- Hash every evidence file and record the hashes in the evidence list. With many files, list them grouped by source with counts and periods, and put the per-file hashes in a manifest file whose path the list cites.
 
 ### 1.2 Environment premises
 
@@ -25,6 +25,7 @@ Confirm with the user and write them as section 0 of the plan:
 
 - Whether environments are isolated and whether they may reuse the same addresses. If they may, an address in one environment does not identify the same host in another.
 - Whether each environment is internet-facing, and whether the attack may have hit several environments.
+- Facts that can rule a hypothesis out directly: authorized scan or test schedules, and normal working hours.
 - Environment facts the user states (permissions, reachability) are premises, not open questions.
 
 ### 1.3 Question list
@@ -42,7 +43,7 @@ Each question names its main source; workers answer these.
 | 7 | Do actions recorded elsewhere (for example a command history aimed at this environment) have matching entries here? | Command history and access logs |
 | 8 | Which customer data may have leaked? | Inference, §3.6 |
 
-Adapt the list to the incident; keep one main source per question.
+Adapt the list to the incident; keep one main source per question, except questions marked cross-source. A question about a period or an event that needs several sources is marked cross-source, with its sources listed. Each of those source workers answers it in its own section, within its own source; the dedupe worker and the orchestrator combine the sections into one answer.
 
 ## 2. Dispatch
 
@@ -52,21 +53,27 @@ One worker per evidence source; each writes a findings file and a CSV of attacke
 | --- | --- | --- | --- |
 | Front end | Front-end access and application logs | Every attacker request; forwarding targets and upstream results; real source address; IOC hits; unexpected client addresses | `findings/<front-end>.md`, `work/restricted/front-end-attacker.csv` |
 | Back end | Back-end access and error logs | Every write request in the attack period and its status; client address classes; sensitive endpoint results; error log matched to access log line by line | `findings/<back-end>.md`, `work/restricted/back-end-attacker.csv` |
+| Database log | Exported database log tables | Every attacker request with what it sent and what the response returned, read directly (§3.12); whether long fields were cut; response values compared with normal traffic (§3.13) | `findings/<database-log>.md`, `work/restricted/database-log.csv` |
 | Cross-check | Other sources' command history and access logs | For each action aimed at this environment, find the matching access entry (±3 minutes, path or port matching): matched, not matched, or not covered by the logs | `findings/<cross-check>.md`, `work/restricted/cross-check.csv` |
-| Dedupe and draft | The other workers' outputs and earlier deliveries | Classify every conclusion as new, strengthened, corrected, or already delivered; draft the deliverable files | `work/restricted/dedupe.csv`, drafts in `work/drafts/` |
+| Dedupe and draft | The other workers' outputs and earlier deliveries | Classify every conclusion as new, strengthened, corrected, or already delivered; combine each cross-source question's sections; draft the deliverable files | `work/restricted/dedupe.csv`, drafts in `work/drafts/` |
 
-Request CSVs keep raw paths and query strings, which can contain real customer identifiers, so they live in `work/restricted/`. Findings files and drafts outside that folder use hash tags instead.
+Request CSVs keep raw paths and query strings, which can contain real customer identifiers, so they stay in the work area at the path the dispatch assigns (the paths above are defaults) and never go into findings or deliverables. Findings files and drafts use hash tags instead.
 
 Plan only the source workers whose evidence exists; without host evidence there is no cross-check worker. The dedupe worker starts only after the plan's other workers finish and the orchestrator has spot-checked them. The orchestrator writes the deliverable folder from the drafts.
 
-Findings file structure for every incident worker: a short summary; then one section per assigned question number, each with the answer in one plain sentence that states the consequence, the verdict, the confidence, and the evidence as `file:line`; then "Out of scope but adjacent"; then what was covered, what was not and why, and whether secrets were encountered.
+Findings file structure for every incident worker: a short summary; then one section per assigned question number, each with the answer in one plain sentence that states the consequence, the verdict, the confidence, and the evidence as `file:line`; then "Out of scope but adjacent"; then what was covered, what was not and why, and whether a secret or personal data appeared in tool output, and what kind.
 
 CSV columns:
 
 ```text
 front end / back end: LocalTime,UtcTime,Source,Line,Method,Path,Query,Status,TimeTaken,UserAgent,ClientAddress,Reason,Confidence[,ErrorLogLine]
+database log:        LocalTime,UtcTime,Source,Line,Method,Path,Query,Status,ClientAddress,RequestSummary,ResponseSummary,Truncated,Reason,Confidence
 cross-check:          SourceLine,LocalTime,Command,Target,LogMatch,MatchLine,Status,Conclusion
 ```
+
+`RequestSummary` and `ResponseSummary` say in words what the request sent and the response returned, never a secret value.
+
+The dedupe worker drafts the README's background from earlier rounds. Before handing the drafts back, it checks that each event has the same verdict, confidence, and numbers in every file.
 
 ### Verdicts
 
@@ -76,6 +83,8 @@ cross-check:          SourceLine,LocalTime,Command,Target,LogMatch,MatchLine,Sta
 | Inferred | Several pieces of evidence point to it, without direct proof |
 | No evidence | The available logs cannot decide it |
 | Needs confirmation | State what is missing and who can confirm it |
+
+Verdict and confidence go together. Inferred never scores above 89: 90 or more means direct evidence, which makes the verdict Proven. The confidence of No evidence is how sure you are that the available logs truly cannot decide it; logs that fully cover the period and show nothing score high.
 
 Attacker requests are never identified by time alone: normal traffic runs in the same period. Combine user agent, path pattern, parameter values, and status codes, and write the basis.
 
@@ -118,13 +127,13 @@ These are methods, not scripts: log formats and architectures differ per project
 
 ### 3.6 Data leak inference: first-seen identifiers
 
-When logs do not record response content:
+Use this only when logs do not record response content; when they do, read the response directly (§3.12).
 
 1. Find customer identifiers (case numbers, ID-number formats) in attacker requests with regular expressions; exclude the attacker's own test values.
 2. For each identifier, check whether it appeared in normal traffic before the attacker first used it.
 3. Find the first 2xx of each list-type endpoint, and check whether real identifiers first appear in attacker requests shortly after it.
 4. Closely following, and never seen in normal traffic before: infer that the list leaked.
-5. In every output, write identifiers as a keyed hash prefix (SKILL.md, Sensitive data); original values and the key go only to the restricted folder.
+5. In every worker output, write identifiers as a keyed hash prefix (SKILL.md, Sensitive data); original values and the key go only to the restricted folder.
 
 ### 3.7 What each user agent obtained
 
@@ -151,6 +160,18 @@ Take every attacker request that matched an upstream 200 (§3.3) and count "meth
 - Collection on the host is done by the user or the operations team, read-only: export original files, record the host's time zone and boot time, hash every file into a manifest, then pack and hash the package.
 - Prefer exporting originals for anything to be analyzed; for yes/no questions, ask for a one-line query run on the spot and its text output.
 
+### 3.12 Database log with response content
+
+- Read what the response returned to decide what the attacker obtained; this is direct evidence.
+- Before relying on a long field, check whether it was cut: look for truncation marks and at the length distribution. Many values of exactly the same length point to a cut.
+- Tell a cut made by the export tool from a limit in the application itself. An export cut can be fixed by exporting again; an application limit means the content was never stored in full.
+- Write the result in the CSV's `Truncated` column, and state in the findings which fields were cut and by what.
+
+### 3.13 Whether a response value is a secret
+
+- Before concluding that a response leaked a secret, compare it with the same endpoint's responses in normal traffic. A value every normal response also carries is likely a fixed message.
+- The worker stops there and marks a suspected secret Needs confirmation. The orchestrator, at spot-check, reads the deployed code (§3.10) to confirm where the value comes from.
+
 ## 4. Victim levels
 
 | Level | Meaning |
@@ -172,6 +193,7 @@ When evidence is missing, write what to request, from whom, and which question i
 | Reverse proxy or WAF access logs | Export originals | The only source of real client addresses; confirm how forwarded-for is handled |
 | Operating-system event logs | A one-line filter run on the spot, text output returned | Only for yes/no answers; export the period if something suspicious appears |
 | File changes | A one-line query on the spot | Given folder and period; path, size, created and modified times |
+| Database log tables | Export with full field length | Some export tools cut text fields at a default length; confirm the export keeps long fields whole, and record the row count |
 | Account and transaction changes | Database query | Not in logs; requested separately |
 | Leaked list | The data owner answers which records the attacker's requests could have returned, from audit records, a snapshot of that time, or a reviewed read-only query | Substitute when response content is not logged. Never replay the attacker's input. State the point in time the data reflects: current data does not show what was there during the attack |
 
@@ -179,4 +201,4 @@ Agree in advance how logs containing secrets or personal data are transferred an
 
 ## 6. Delivery
 
-Each round's delivery is handed over when the round ends, so each round gets a new deliverable folder; earlier folders are never changed. Corrections to an earlier delivery go into the new delivery's difference section in its `README.md`, not into the old folder. The folder layout is in `references/report.md`.
+Each round's delivery is handed over when the round ends, so each round is a new version folder per `deliverables-guide`; earlier folders are never changed. Corrections to an earlier delivery go into the new delivery's difference section in its `README.md`, not into the old folder. The folder layout is in `references/report.md`.

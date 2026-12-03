@@ -1,8 +1,10 @@
 # Incident deliverable folder
 
-Create one folder per round under `deliverables/`, named by delivery date and round. Each file below starts with the sentence that states its scope.
+Create one version folder per round under `deliverables/`, named per `deliverables-guide`. Each file below opens with a line giving its date and version, then the sentence that states its scope.
 
 ## README.md
+
+Date `<YYYY-MM-DD>`, version `v<N>`.
 
 This folder is the `<round>` delivery for the incident on `<date>`; read `00` first, then `01`.
 
@@ -10,6 +12,7 @@ This folder is the `<round>` delivery for the incident on `<date>`; read `00` fi
 - Reading order: `<files>`
 - Times: local time `<zone>`; original timestamps kept in parentheses. Lines: `file:line`, counted by LF.
 - Environment premises: `<premises>`
+- Background: `<from the second round on: the facts from earlier rounds this delivery depends on, in 3–5 plain sentences>`
 - Verdicts: Proven, the log shows it; Proven (request), the request is logged but not its result; Inferred, several clues point to it; No evidence, the logs cannot decide it; Needs confirmation, someone named must check.
 - Confidence: how sure the verdict is. 90–100 directly shown; 70–89 main path confirmed; 50–69 partly inferred; 30–49 indirect only; 0–29 speculation.
 - Victim levels: L1 operated; L2 connection attempted; L3 credentials leaked and reachable; L4 credentials leaked, reachability unknown; L5 only reconnoitered.
@@ -72,4 +75,6 @@ Open items and data to request, grouped by responsible team.
 
 ## restricted/README.md
 
-This folder holds real identifiers, the table from hash tags to real values, and other restricted material for `<round>`; it goes only to the recipients the user names and must not be passed on.
+This folder holds real identifiers, the table from aliases to real values, and other restricted material for `<round>`; it goes only to the recipients the user names and must not be passed on.
+
+- Received by: `<recipient, date>`

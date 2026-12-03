@@ -20,11 +20,14 @@ Present this to the user before the analysis starts. Nothing beyond the read-onl
 | --- | --- | --- | --- | --- | --- | --- |
 | `<file>` | `<role>` | `<type>` | `<n>` | `<zone>` | `<start–end>` | `<sha256>` |
 
+With many files, give one row per source with its file count and period; the Hash cell cites the manifest file holding every file's hash.
+
 ## 3. Question list (incident mode)
 
 | # | Question | Main source |
 | --- | --- | --- |
 | 1 | `<question>` | `<source>` |
+| 2 | `<question about a period or event>` | Cross-source: `<sources>` |
 
 ## 4. Plan
 
@@ -41,7 +44,7 @@ Present this to the user before the analysis starts. Nothing beyond the read-onl
 
 ## 5. Deliverables
 
-- `<main report, production report, architecture column; or the incident deliverable folder>`
+- `<main report, production report, architecture column; or the incident deliverable folder>`, in the version folder `deliverables/<YYYY-MM-DD>_<topic>_v<N>/` per `deliverables-guide`, unless the user names a path
 
 ## 6. Waiting on the user
 

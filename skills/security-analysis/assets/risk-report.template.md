@@ -1,5 +1,7 @@
 # `<project or system>` security risk report
 
+Date `<YYYY-MM-DD>`, version `v<N>`.
+
 This report covers `<repositories and version>` and every item found by code review and by `<scanner>`. `<Relation to other files, for example: items present only in production are in the production report.>`
 
 ## 1. Conclusions

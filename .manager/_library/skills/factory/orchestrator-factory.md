@@ -1,9 +1,9 @@
 # orchestrator-factory 元素對照
 
 - 分支：factory
-- 對照版本：`skills/orchestrator-factory/SKILL.md` version 1.16，last_updated 2026-11-18T15:40:43
+- 對照版本：`skills/orchestrator-factory/SKILL.md` version 1.17，last_updated 2026-12-03T08:47:50
 - 讀過的檔案：`skills/orchestrator-factory/SKILL.md`、`skills/orchestrator-factory/agents/openai.yaml`；另讀 skill 外的 `orchestrator-factory-readme.md`，只用來記錄不一致；為確認跨 skill 引用的章節與接點存在，唯讀查閱 `code-review` step 1、3、5 與 Finding tags，`opsx-apply-guide` §3、§4、`## Test changes (anti-cheat)`、`## Amendment rounds`，`opsx-propose-guide` §3、`## Amendments`，`need-ask-user-guide` `## Resolve what can be resolved`、`## Before sending a question`、`## Present pending decisions at checkpoints`，`discuss-first`（1.2）的鎖、待議清單與 §6 交接提示，`change-review-request`（1.2）與其 `FORMAT.md` § Review object，`skill-feedback-notes`（1.1），`work-effort-eval`（1.0），`commit-message-suggestion` `## Committing on request`，`peer-agent-coordination` `## 1. When to enable`，`e2e-review`（工作樹 version 1.3）的 `SKILL.md` 與 `references/report-spec.md`、`references/project-profile.md`、`references/tools.md`
-- 狀態：已檢查，2026-11-11 移入 manager 正式文件
+- 狀態：已檢查，2026-12-03 依 1.17 更新
 
 ## 1. 摘要
 
@@ -94,6 +94,7 @@ opsx 路線的順序：
 | E35 | run 工作區 | 路徑與根目錄 | `.factory/_runs/<YYYY-MM-DD>-<slug>/`；slug 只用 `[a-z0-9-]+`，不合法字元去除或替換，資料夾名不含空白或中日韓文字；只有 orchestrator 建 run，worker 不得另建同層 run；`.factory/` 根目錄只放 `.gitignore`、`_review-queue.md`、`_issue-backlog.md`、`archive/`（已結項目，每天每類一檔）、`_runs/`；worker 從不寫兩份根目錄檔與 `archive/`，由 orchestrator 寫，manager 必要時可更新兩份根目錄檔 | § Path |
 | E36 | run 工作區 | slug 唯一性 | 一個工廠主題一個 slug；同日不同主題用不同 slug；自動化計畫下一個 factory session 可依序處理多個 run；完整路徑在 `_runs/` 下唯一，由 orchestrator 負責；目錄已存在時：使用者要恢復該 run 就沿用並先讀 `_status.md`，新主題或不明則不覆蓋，改用新 slug（例如加 `-2`）或詢問使用者；slug 以工作內容命名，不用 `work`、`task` 等泛稱 | § Slug uniqueness；frontmatter description |
 | E37 | run 工作區 | 內容範圍 | 放編排狀態、派工計畫、worker 結果、驗證報告、跨 worker 記憶；不放產品原始碼；不取代 `openspec/**` 規格或 change 套件；驗證報告只能依工廠覆寫放在 `run_dir`，不得在 repo 其他地方當檢查草稿 | § What belongs here |
+| E112 | run 工作區 | 交付產物 | 使用者沒指定輸出路徑的交付產物，放在 run 的 `deliverables/`，依 `deliverables-guide` | § What belongs here |
 | E38 | run 工作區 | 跨 run 驗收彙總 `_review-queue.md` | 取代前版「跨 run 審查待辦 `_review-backlog.md`」。彙總各 run 的 `_review-checklist.md`，寫成比 run 清單更高的抽象層級，給使用者在最終驗收時看。依功能或業務流程分組，同一畫面的檢查放在一起；每項連回來源 run，同一功能再變更時併入既有項目；agent E2E review 已驗證且 orchestrator 覆核過的項目打勾，以報告路徑為來源指標，證據留在 run；每個未勾項目自帶原因與解除條件（缺什麼、誰能做、做到哪），不得只指回 run 內的檔案，因為 run 結束後讀者不再打開它；run 保有比 `_review-checklist.md` 更細的清單時，細項的每個未勾項目都要對應到一個佇列項目；最終只留人類才能處理的項目未勾，排除自動測試、hard-verify 或已覆核的 agent E2E 結果已涵蓋者與簡單邏輯檢查（`need-ask-user-guide`）；自動化計畫下批次結束時一次彙整；收尾（§7）把本次工作已完成的項目（已勾項與使用者確認結案的項目）歸檔（E87），未完成的項目留在佇列 | § Cross-run review queue |
 | E79 | run 工作區 | 跨 run 問題暫存區 `_issue-backlog.md` | 放尚未處理的問題：範圍外發現（例如版面跑掉）、agent E2E review 驗出的實作失敗、疑似錯誤；不設進入門檻，使用者據此開下一個 change 或 run；每個問題一項，寫狀態（open、change opened、won't fix）、現象與證據路徑；收尾（§7）把已結的條目（won't fix、change opened）歸檔（E87），仍為 open 的條目留在此檔 | § Cross-run issue backlog |
 | E80 | run 工作區 | 根目錄檔不入 run commit | `_review-queue.md` 與 `_issue-backlog.md` 不納入 run 的 commit，使用者要求保留時除外 | § Cross-run issue backlog 末段 |
@@ -178,6 +179,7 @@ opsx 路線的順序：
 
 ## 4. 與前版差異
 
+- 1.17（2026-12-03）：引用交付資料夾規範（來源：manager run 2026-12-03-security-analysis-incident-feedback `requirements-comparison.md` Round 2、`changes/02`；審查分類 `reviews/_triage.md` 第一輪）。新增：E112。
 - 1.16（2026-11-18）：引用工作評估（來源：manager run 2026-11-18-skill-expression-and-effort `requirements-comparison-effort-metrics.md` §6–§8、`changes/02`；審查分類 `reviews/_triage-effort.md`）。新增：E111。修改：E41 加 `_effort.md`；E42 原地更新清單加 `_effort.md`；E43 加 `eval-effort.md`；E67 時機加收尾評估交接；E75 整批收尾逐 run 評估；E60 §7 新增第 5 步評估，skill 筆記改為第 6 步。
 - 1.15（2026-11-11）：引用 skill 回饋筆記（來源：manager run 2026-11-04-next-skill-evolution `requirements-comparison-skill-feedback-loop.md` §6、`changes/05`；審查分類 `reviews/_triage-skill-feedback-loop.md`）。新增：E110（§ Skill feedback notes）。修改：E39 跨方交接加 `skill` 收件者；E41 加 `_skill-notes.md`；E60 §7 加第 5 步。
 - 1.14（2026-11-10）：新增非實作工作的選用計畫路線（來源：manager run 2026-11-04-next-skill-evolution `requirements-comparison-factory-plan-route.md` §6、`changes/01`；審查分類 `reviews/_triage-plan-route.md`）。新增：E103–E109（§ Plan route）。修改：E8 規則 3 加計畫路線的派工確認；E19 第 4 級含計畫；E27 change 文件審查的例外含計畫路線；E41 加 `_plan.md`；E58 確認派工閘在計畫路線下由行動開始代替；E62 Stage 加 `plan`、`execute`。§3：「Stage 列舉不涵蓋非專案路線」標已解。

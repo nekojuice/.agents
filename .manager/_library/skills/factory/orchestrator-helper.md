@@ -1,9 +1,9 @@
 # orchestrator-helper 元素對照
 
 - 分支：factory
-- 對照版本：`skills/orchestrator-helper/SKILL.md` version 1.0，last_updated 2026-11-05T11:49:00
+- 對照版本：`skills/orchestrator-helper/SKILL.md` version 1.1，last_updated 2026-12-03T08:47:50
 - 讀過的檔案：`skills/orchestrator-helper/SKILL.md`、`skills/orchestrator-helper/agents/openai.yaml`
-- 狀態：已檢查，2026-11-10 移入 manager 正式文件
+- 狀態：已檢查，2026-12-03 依 1.1 更新
 
 ## 1. 摘要
 
@@ -35,6 +35,7 @@ Helper 仍是指揮者：朝契約組織工作、在交出前判斷結果；可�
 | E14 | 工作區 | 自建或寄宿 | 依契約與工作需要，自建工作區或寄宿在既有工作區 | How you work |
 | E15 | 派工 | 派遣 worker | 工作需要時派 worker | How you work |
 | E16 | 溝通 | 與 manager、factory 溝通 | 依工作需要與 manager 或 factory 溝通 | How you work |
+| E17 | 產物格式 | 交付產物 | 工作產出要給使用者的檔案，且使用者與契約都沒給路徑時，依 `deliverables-guide` | How you work |
 
 ## 3. 其他
 
@@ -45,4 +46,5 @@ Helper 仍是指揮者：朝契約組織工作、在交出前判斷結果；可�
 
 ## 4. 與前版差異
 
+- 1.1（2026-12-03）：引用交付資料夾規範（來源：manager run 2026-12-03-security-analysis-incident-feedback `requirements-comparison.md` Round 2、`changes/02`；審查分類 `reviews/_triage.md` 第一輪）。新增：E17。
 - 1.0（2026-11-05）：新增 skill，首次拆解（來源：manager run 2026-11-04-next-skill-evolution `orchestrator-helper-draft.md`）。

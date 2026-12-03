@@ -31,7 +31,8 @@
 | skill 檔頭的 extends 位置 | accepted | 全部 skill | extends 放 frontmatter 最外層 | decisions/skill-frontmatter-extends.md |
 | 設計提取為擴充 skill | accepted | 設計提取 | 由 factory 計劃路線載入、依指令選段；不另做 orchestrator | decisions/design-system-extraction-extension.md |
 | Tailwind 為通用樣式表達語言 | accepted | 設計提取與品牌 skill | 樣式一律 Tailwind 語法，含非 CSS 媒介；token 為數值唯一來源 | decisions/tailwind-style-notation.md |
-| 資安分析為單一 skill、兩種模式 | accepted | 資安分析 | 風險分析與事件 log 解析合成一個 skill；建議 manager 執行不強制；自動啟用加啟用閘；固定報告格式與行文規則，交付前易讀性審查；只收三支通用腳本 | decisions/security-analysis.md |
+| 資安分析為單一 skill、兩種模式 | accepted | 資安分析 | 風險分析與事件 log 解析合成一個 skill；建議 manager 執行不強制；自動啟用加啟用閘；固定報告格式與行文規則，交付前易讀性審查；只收三支通用腳本；配置分安全必要與預設、可依宿主慣例；交付物用簡單別名；機密明文例外需使用者同意；中途啟用由 agent 判斷 | decisions/security-analysis.md |
+| 交付資料夾規範 | accepted | manager、factory、helper 的 run | 未指定路徑的交付產物放 run 下 `deliverables/`，每次交付一個 `<日期>_<主題>_v<N>` 版本資料夾，交出後不改；只放可展示或寄出的檔案；獨立 skill `deliverables-guide` 為正本，四個 orchestrator 引用 | decisions/deliverables-folder.md |
 
 ## Skill element maps
 

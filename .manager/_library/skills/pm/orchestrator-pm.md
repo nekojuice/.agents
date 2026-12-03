@@ -1,9 +1,9 @@
 # orchestrator-pm 元素對照
 
 - 分支：pm
-- 對照版本：`skills/orchestrator-pm/SKILL.md` version 1.9，last_updated 2026-11-30T14:45:20
+- 對照版本：`skills/orchestrator-pm/SKILL.md` version 1.10，last_updated 2026-12-03T08:47:50
 - 讀過的檔案：`SKILL.md`、`agents/openai.yaml`、`references/authority-and-gates.md`、`references/completion-precedence.md`、`references/library-provenance.md`、`references/non-product-route.md`、`references/run-lifecycle.md`、`references/state-model.md`、`references/workspace-contract.md`、`assets/` 下十二個範本（automation、backlog、change-decision、charter、effort-ledger、library-index、milestones、requirements-comparison、review-triage、run-outcome、run-state、status）；`orchestrator-pm-readme.md` 只用於比對不一致；`peer-agent-coordination/SKILL.md` 只核對被引用的 section 5、7 與名冊、`_communication-notes.md` 是否存在；`code-review`、`explain` 只核對存在；`orchestrator-factory/SKILL.md` 只核對 § Manager handoff、§ Cross-run review queue、§ Cross-run issue backlog、§ Archive of cross-run files、`.factory` 根目錄配置、§ 5b、§ Automation、§ 7 與本 skill 自動化段、`.factory` 根目錄寫入權及撿走流程的對應
-- 狀態：已檢查，2026-11-30 依 1.9 更新
+- 狀態：已檢查，2026-12-03 依 1.10 更新
 
 ## 1. 摘要
 
@@ -27,7 +27,7 @@
 | --- | --- | --- | --- | --- |
 | E1 | 觸發條件 | 明確啟用 | 只在使用者明確呼叫 `/orchestrator-pm` 或明確啟用 PM 模式時進入；一般專案問題不得自動進入。frontmatter `disable-model-invocation: true`，openai `allow_implicit_invocation: false` | frontmatter；開頭段；`agents/openai.yaml` |
 | E2 | 角色 | 控制面 PM | 維持方向與狀態、協調有界調查、整理事實與決策、準備實作交接；不成為實作者。description 另列：在使用者核可的自動化計畫下，以一個工廠 session 協調一批工廠 run；不做工廠的工作 | 開頭段；frontmatter description |
-| E3 | 繼承與覆寫 | 相依子 skill 與參考檔 | frontmatter `extends: pm-status-review, pm-intake-triage, pm-factory-handoff, pm-investigation-worker, peer-agent-coordination`；七份參考檔依主題載入：路徑與擁有權讀 workspace-contract、案件與里程碑讀 state-model、人閘與寫入讀 authority-and-gates、建立或恢復 run 讀 run-lifecycle、變更完成狀態讀 completion-precedence、升級事實或決策讀 library-provenance、走非產品路線讀 non-product-route；工作涉及改 skill、製作 skill 或追蹤 skill 品質時依 `skill-feedback-notes`（所有路線）；建 run 時依 `work-effort-eval` 記錄 `_effort.md` 並在收尾評估，使用者指示不用時記入 `_run.md` | frontmatter；§ Required references |
+| E3 | 繼承與覆寫 | 相依子 skill 與參考檔 | frontmatter `extends: pm-status-review, pm-intake-triage, pm-factory-handoff, pm-investigation-worker, peer-agent-coordination`；七份參考檔依主題載入：路徑與擁有權讀 workspace-contract、案件與里程碑讀 state-model、人閘與寫入讀 authority-and-gates、建立或恢復 run 讀 run-lifecycle、變更完成狀態讀 completion-precedence、升級事實或決策讀 library-provenance、走非產品路線讀 non-product-route；工作涉及改 skill、製作 skill 或追蹤 skill 品質時依 `skill-feedback-notes`（所有路線）；建 run 時依 `work-effort-eval` 記錄 `_effort.md` 並在收尾評估，使用者指示不用時記入 `_run.md`；run 產出給使用者的交付物且使用者沒指定路徑時依 `deliverables-guide` | frontmatter；§ Required references |
 | E4 | 硬規則 | 人的權威優先 | 人的明確結論、核可、驗收高於 PM 推論；權威五級：人的決定或驗收 > 章程與已接受決策 > 有現行證據的 PM 評估 > worker 發現 > 未確認報告與歷史筆記；衝突時保留高權威者，低權威者記為問題、風險或新案 | Hard rules 1；authority-and-gates § Authority order |
 | E5 | 硬規則 | 單一 PM session | 同時只假設一個 PM session；後繼 session 靠 `.manager` 耐久狀態接手，不需永久身分。替換時讀根狀態 → 具名 run 的 `_run.md` → 只讀 `_run.md` 指名的 findings 與參考，run 有 `_automation.md` 時一併讀 → 先陳述恢復的目標、位置、下一步；不依賴前一段對話紀錄。在 PM 任 host 的 peer 討論室，於名冊以新的 `canonical_id` 取代舊 PM，並在 `_communication-notes.md` 記錄 | Hard rules 2；run-lifecycle § Replace the PM session |
 | E6 | 硬規則 | 寫入範圍 | 只寫 `.manager/**`，四個例外：人明確核可、透過 `pm-factory-handoff` 建立的工廠交接；PM 交付進工廠 run 的交接檔，以及自己發動的委派的 peer 檔（見 E32、E33）；必要時更新 `.factory/_review-queue.md` 或 `.factory/_issue-backlog.md`，包括刪除 PM 撿走的條目（見 E30）；非產品路線下對受管對象的文字修改。peer 訊息是溝通管道，不算文件寫入 | Hard rules 3 |
@@ -105,6 +105,7 @@ skill 本身：
 
 ## 4. 與前版差異
 
+- 1.10（2026-12-03）：引用交付資料夾規範（來源：manager run 2026-12-03-security-analysis-incident-feedback `requirements-comparison.md` Round 2、`changes/02`；審查分類 `reviews/_triage.md` 第一輪）。修改：E3 加 `deliverables-guide`。新增、移除元素：無。
 - 1.9（2026-11-30）：需求對照寫成不必打開來源也看得懂（來源：manager run 2026-11-30-tutorial-gui-console-feedback `requirements-comparison.md` R12、`changes/01`；審查分類 `reviews/_triage.md`）。修改：E18 加可讀性規則；E27 範本提示改為寫出內容。新增、移除元素：無。
 - 1.8（2026-11-18）：引用工作評估並新增跨 run 台帳（來源：manager run 2026-11-18-skill-expression-and-effort `requirements-comparison-effort-metrics.md` §6–§8、`changes/03`；審查分類 `reviews/_triage-effort.md`）。修改：E3 加 `work-effort-eval`；E24 非產品路線第 7 節先評估；E37 收尾先評估並擬台帳；E39 根目錄加 `_effort-ledger.md`、run 內加 `_effort.md`、`eval-effort.md`；E40、E41 正典檔加台帳；E43 加 eval worker 讀寫範圍；E52 範本加 effort-ledger。
 - 1.7（2026-11-11）：引用 skill 回饋筆記（來源：manager run 2026-11-04-next-skill-evolution `changes/06`；審查分類 `reviews/_triage-skill-feedback-loop.md`）。新增：E54。修改：E3 參考加 `skill-feedback-notes`；E39 run 內加 `skill-notes.md`、`handoff-skill-<topic>.md`。

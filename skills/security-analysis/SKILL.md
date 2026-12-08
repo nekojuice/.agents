@@ -17,7 +17,7 @@ disable-model-invocation: false
 metadata:
   author: Claude Code Opus 5.5
   version: "1.2"
-  last_updated: "2026-12-08T18:02:10"
+  last_updated: "2026-12-08T18:16:02"
 ---
 
 # security-analysis

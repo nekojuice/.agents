@@ -2,8 +2,8 @@
 
 - Status: accepted
 - Scope: security-analysis
-- Date: 2026-12-02；updated 2026-12-03
-- Authority: 使用者明確指示（2026-12-02，manager run `2026-12-02-security-risk-analysis-skill`）：兩份 skill 交接合併成一個獨立 skill，內部區分模式；2026-12-03 依首次實際使用回饋修訂（manager run `2026-12-03-security-analysis-incident-feedback` Round 1–5）
+- Date: 2026-12-02；updated 2026-12-03、2026-12-08
+- Authority: 使用者明確指示（2026-12-02，manager run `2026-12-02-security-risk-analysis-skill`）：兩份 skill 交接合併成一個獨立 skill，內部區分模式；2026-12-03 依首次實際使用回饋修訂（manager run `2026-12-03-security-analysis-incident-feedback` Round 1–5）；2026-12-08 依 1.1 使用回饋與使用者提議的急件模式修訂（manager run `2026-12-08-security-analysis-report-feedback` Round 1–4）
 
 ## Decision
 
@@ -23,4 +23,9 @@
 - 在既有 run 中途啟用不寫規則，由使用的 agent 自行判斷。
 - 交付資料夾依 `deliverables-guide`；事件模式一輪一個版本。
 - 規則為主、腳本為輔：檢查腳本由負責的 session 當場編寫或調整。
+- 交付分詳細版與精簡版，兩種模式都有；由使用者選，沒選就兩種都做。精簡版一個檔案，先回答讀者最先問的問題；個資部分遮碼，不用別名；IP 不是個資，各版本寫完整值。
+- 急件模式只用於事件模式的精簡版，由使用者啟用：查到就放，規範與精簡版相同，不另訂門檻或版頭。
+- 機密明文例外同意前要警告風險；使用者事先明確說過要寫入明碼，也算同意，第一次發現時一次列出類別、用途與風險。
+- worker 不做任何網路操作；IP 地理位置預設不查外部服務，使用者指定並授權才查。
+- 行號一律用 `line_at.py` 計（只以 LF 分行），交付物寫明此規則。
 - skill 本文與 manager 正式文件不含來源專案資訊；來源材料只留在 run。

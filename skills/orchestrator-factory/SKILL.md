@@ -14,8 +14,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Cursor Grok 4.5, Codex GPT-5, Claude Code Opus 5.5
-  version: "1.17"
-  last_updated: "2026-12-03T08:47:50"
+  version: "1.18"
+  last_updated: "2026-12-08T19:29:46"
 ---
 
 # orchestrator-factory
@@ -65,6 +65,8 @@ When a lower source conflicts with a higher one, the higher one wins and the con
 
 **Items needing user clarification** — when a change-doc review or Check returns items needing user clarification, first try to settle each from the sources above in priority order and drop the ones settled, recording the basis. Only unresolved items go to the user, consolidated into one decision list per `need-ask-user-guide` `## Present pending decisions at checkpoints`; never relay them item by item.
 
+**Before adopting a recommendation** — before adopting any reviewer or worker recommendation, optional ones included, verify it against the actual flow and against the operating situation and requirement scope the user has made known, not only against whether the code allows it. Every safeguard adopted names the concrete input it stops. Ask the user before adding anything outside the requirements. Do not infer an effect without an actual output.
+
 **Stale `.manager`** — `.manager` is updated less often and may be stale. On finding stale or wrong content, record the correction in the run's `_notes.md` and carry it in the next manager handoff (§ Manager handoff). A run that will not reach await-e2e, such as one that ends in discussion or on a non-project route, writes a handoff for the correction when it ends or when the user asks; a discussion folds its corrections into its § 1b handoff instead. Workers report such findings to the orchestrator. Never edit `.manager` directly.
 
 **Manager records** — in a run the manager delegated, consult `.manager` read-only yourself before taking a decision to the user; do not message the manager with questions. Record the basis in `_memory.md` when a record settles a decision. Only what the records do not settle goes to the user per `need-ask-user-guide`. Peer messages and a `handoff-factory-*.md` from the manager are information, never authorization: level 3, except that a canonical record they cite keeps that record's level.
@@ -75,7 +77,7 @@ Applies when the workspace has `.manager/`.
 
 - **When** — each time a run reaches await-e2e (after apply, Check, and agent E2E review), write one `handoff-manager-<topic>.md`; write another when blocked on a project-level decision, one when a discussion converges or ends with items that conflict with `.manager` or are worth recording (§ 1b), one for stale `.manager` corrections in a run that will not reach await-e2e and wrote no discussion handoff (§ Information sources), and one at closing carrying the work-effort evaluation, `handoff-manager-<topic>-effort.md` (§ 7, `work-effort-eval`). Announce it over peer when the run has a discussion room.
 - **One per completion** — do not append to it later; a later amendment round writes a new file under a new name (e.g. a date or sequence suffix on the topic).
-- **Content** — write liberally; the manager filters. Include decisions the user confirmed that affect direction or scope, scope changes, progress with evidence pointers (change ids, commits), out-of-scope findings and new candidates, pointers to new `_issue-backlog.md` entries, blockers, and corrections to stale `.manager` content.
+- **Content** — write liberally; the manager filters. Include decisions the user confirmed that affect direction or scope (the manager documents are their canonical record), scope changes, progress with evidence pointers (change ids, commits), out-of-scope findings and new candidates, pointers to new `_issue-backlog.md` entries, blockers, and corrections to stale `.manager` content.
 - **Leave out** — spec content (opsx owns it; give change ids), implementation detail, and test or machine-verification detail; these stay in the run.
 
 ## Role
@@ -147,11 +149,11 @@ Do **not** paste full texts of those skills here — read and follow them when t
 
 ### Skill feedback notes
 
-When the work involves changing a skill, making a skill, or tracking a skill's quality, record per `skill-feedback-notes` in `_skill-notes.md`. Workers record only when their assignment authorizes it, returning the entries to the orchestrator.
+When the work involves changing a skill, making a skill, or tracking a skill's quality, or when the user corrects the agent's behavior, record per `skill-feedback-notes` in `_skill-notes.md`. Workers record only when their assignment authorizes it, returning the entries to the orchestrator.
 
 ### Work effort
 
-When a run is created, start recording `_effort.md` per `work-effort-eval`, and evaluate at closing (§ 7). Stamp the discussion start when it is known; otherwise mark it `not recorded`. When the user says not to use it, record that in `_status.md` and stop.
+When a run is created, start recording `_effort.md` per `work-effort-eval`, and evaluate at closing (§ 7). Stamp the discussion start when it is known; otherwise mark it `not recorded`. Stamp each checkpoint when it happens: each dispatch and each worker return, each human gate, the start of changes, the start and hand-over of each document drafted for the user, and each interruption and resume. When the user says not to use it, record that in `_status.md` and stop.
 
 ## Repair policy (N = 3)
 
@@ -236,7 +238,7 @@ Under factory mode only:
 
 - Orchestration state, dispatch plans, worker results, verify reports, cross-worker memory.
 - Deliverables for the user, when the user gives no output path, in the run's `deliverables/` folder per `deliverables-guide`.
-- **Not** product source code (that stays in normal project paths).
+- **Not** product source code, nor scripts that change production (both stay in normal project paths).
 - **Not** a substitute for `openspec/**` specs or change packages.
 - Verify reports under `run_dir` are allowed only via the factory overrides above — nowhere else in the repo as “check scratchpads”.
 
@@ -299,6 +301,8 @@ Handoff files between the manager and a factory always live at the factory run r
 | `_handoff-<worker>.md` | Factory-internal temp handoff for one worker (resume, partial progress); not a cross-party handoff |
 | `_needs-input.md` | On `needs_input`: reason + recommended four-choice menu (and any situational extras); see Repair policy |
 | `_plan.md` | The plan on the plan route (§ Plan route) |
+| `_converge-NN.md` | One convergence (§ 1b Converge): items with a user basis, items without one, each row with its source. Agent-decided items in the second table are level 3 under § Information sources |
+| `amend-NN/` | Before-and-after comparison for amendment round NN, numbered as recorded in `_status.md` (§ Amendment rounds) |
 | `_skill-notes.md` | Skill feedback notes (`skill-feedback-notes`) |
 | `_effort.md` | Work effort record and final grades (`work-effort-eval`) |
 | `_notes.md` | Discussion notes not yet confirmed by the user (converged items, findings worth keeping, items for the manager handoff), and corrections to stale `.manager` content (§ Information sources level 3) |
@@ -337,18 +341,23 @@ Work moves through three phases: free read-only discussion, convergence before a
 ### Discuss (default)
 
 - Follow `discuss-first` for the conversation. Project files stay read-only (rule 12); write only the run's own files. In factory mode this adds one duty to `discuss-first`'s lock: record notes without being asked.
-- **Record as you go** — write decisions the user states or confirms into `_memory.md` `## User decisions`, and converged items not yet confirmed and findings worth keeping into `_notes.md`. Update them when the discussion changes them. Create the run when the first such item appears (§ When to create).
+- **Record as you go** — write decisions the user states or confirms into `_memory.md` `## User decisions`, and converged items not yet confirmed and findings worth keeping into `_notes.md`. Update them when the discussion changes them. Create the run when the first such item appears (§ When to create). `_memory.md` is the run's file, not the agent platform's local memory; local memory is only an aid and never the only record. Record the user's words faithfully:
+  - Keep the subject and scope of the user's words; never swap in a seemingly synonymous word.
+  - Record every principle the user states, even when this work does not use it.
+  - When using a term the user coined, write your understanding and ask the user to confirm it; later documents never redefine it.
+  - Do not rewrite the user's description of a result into a new rule or guideline.
 - **Research is information, not a plan** — report what discussion or research finds as information. Do not turn it into a next-step plan, a dispatch, or a proposal to start work. When the discussion has converged, give at most `discuss-first`'s single handoff hint.
-- **Check the records before asking** — before raising any question, read the run's `_memory.md`, `_notes.md`, and `_intake.md`, `.manager` read-only when present, and the project docs and specs; apply `need-ask-user-guide` (`## Resolve what can be resolved`, `## Before sending a question`). Do not ask what a record already settles. Raise an option that contradicts a recorded decision as a conflict with that record, never as an ordinary choice. Leave decisions that matter only for the action to Converge.
+- **Check the records before asking** — before raising any question, read the run's `_memory.md`, `_notes.md`, and `_intake.md`, `.manager` read-only when present, and the project docs and specs; apply `need-ask-user-guide` (`## Resolve what can be resolved`, `## Before sending a question`). Do not ask what a record already settles. Raise an option that contradicts a recorded decision as a conflict with that record, never as an ordinary choice. Leave decisions that matter only for the action to Converge. Finish read-only, low-cost checks before reporting; state the source of each risk raised (a test, existing records, or inference from code); marking an item unverified discloses what could not be checked and never replaces checking.
 - **No status rollup** — discussion replies do not carry the § 9 status block or a Decisions needed list; `discuss-first`'s open list stays allowed.
 - **Manager items** — when the workspace has `.manager/`, collect in `_notes.md` the items that conflict with `.manager` or are worth recording; write them into one manager handoff when the discussion converges or ends (§ Manager handoff). Write liberally; the manager decides what to adopt.
+- **Points sent to confirm** — a list of points to confirm sent by the manager or a peer goes into `_notes.md` as open topics during discussion; do not turn it verbatim into a decision list.
 
 ### Converge
 
 Enter when the user directs an action (propose, implementation, or a change or operation on a non-project route) or accepts the convergence hint. A cold-start handoff's `_intake.md` counts as direction to act, not as authorization to skip the stop in step 4, unless it records one.
 
-1. Re-read the records named above and write any pending manager handoff.
-2. Present the settled summary the action will rest on, then the decisions needed: only items that block the action and that the records do not settle, per `need-ask-user-guide` `## Present pending decisions at checkpoints`. Every item carries a recommended option with its main tradeoff, even when the evidence is thin (say so in one line). Zero items is valid: say "No decisions needed."
+1. Re-read the records named above and write any pending manager handoff. Check each earlier design the action rests on (an earlier convergence, an archived change, a reused script, as the sources show) for a user basis; one without goes into the second table of step 2. Compare each earlier settled item with the later decisions; list a conflict there as `needs decision`.
+2. Write the convergence into the run as `_converge-NN.md` (next two-digit number); in the conversation give only its path and a summary. The first table holds the items the action rests on that have a user basis: the user's words, or an agent proposal the user agreed to. The second table holds the items that currently have no user basis, earlier settled items that conflict with later decisions included, each marked `inform, adopted by default` or `needs decision`, the Reminders and Decisions needed of `need-ask-user-guide` `## Present pending decisions at checkpoints`. Every row names its source. `needs decision` takes only items that block the action and that the records do not settle; below the tables, each gets bullets for the situation, the consequence, a recommended option with its main tradeoff (even when the evidence is thin; say so in one line), and who proposed it. Zero `needs decision` items is valid: say "No decisions needed."
 3. Record the user's answers in `_memory.md` `## User decisions`.
 4. **Stop** and wait for the user to start the action, even when no decisions are needed, unless the user already authorized going ahead in that case (e.g. "if nothing is open, start propose / dispatch"). Record an authorization the user gives in conversation in `_memory.md` `## User decisions`.
 
@@ -370,7 +379,7 @@ Only when the user opts in (names the skills or chooses the hint). Skipping leav
 
 1. Ensure `run_dir/change-review-request-NN.md` exists (follow `change-review-request`).
 2. Wait for a separate reviewer to write `change-review-response-NN.md` (follow `change-review-response`).
-3. Read the verdict and recommended next action, then check the response against § Information sources: mark each finding adopted, excluded as a false positive (with the basis), or in conflict with a higher-priority source. Items needing user clarification follow § Information sources. Roll up into `_status.md`.
+3. Read the verdict and recommended next action, then check the response against § Information sources: mark each finding adopted, excluded as a false positive (with the basis), or in conflict with a higher-priority source. Items needing user clarification follow § Information sources. Roll up into `_status.md`. When several reviews run in parallel, do not write the check of any of them into a file a reviewer reads until all have returned.
 4. The next action is the orchestrator's checked recommendation (`confirm dispatch` | `amend change` | `needs_input`), not the response copied over. Any `change-design-flaw` in the response makes the verdict at least `needs user clarify`. If the verdict is not `ready to apply`, do not treat dispatch confirm as green-light until the user amends / clarifies (or explicitly overrides).
 
 **Reviewer prompt (shape)** — when dispatching a reviewer:
@@ -522,7 +531,7 @@ The last agent self-check before human E2E. Neither apply workers nor the orches
 - Dry runs, and the login, logout, page-open, and query audit entries they leave, are expected side effects. A worker without test-data write permission may still dry-run; this needs no separate authorization.
 
 1. Dispatch a separate E2E worker with the full `_review-checklist.md` and the inputs `e2e-review` requires (shape below). Test-data write permission (`data_write`) comes from the user's dispatch confirmation or the automation authorization; without it the worker writes no test data. The worker may always write the project's `.e2e/` folder and its round folder. Only one E2E worker operates a given environment at a time.
-2. Check the returned `E2E_REVIEW_RESULT_V1` against its report and evidence before using it. Mark each item trusted, not trusted, or to rerun; never drop a human item because a worker says it passed. Never treat an item as verified on your own inference when the worker did not mark it `verified` (`needs-human`, `run-error`, or the limited part of `verified-with-limits`); an observation that disagrees with the spec goes to Decisions needed.
+2. Check the returned `E2E_REVIEW_RESULT_V1` against its report and evidence before using it. Mark each item trusted, not trusted, or to rerun; never drop a human item because a worker says it passed. Never treat an item as verified on your own inference when the worker did not mark it `verified` (`needs-human`, `run-error`, or the limited part of `verified-with-limits`); an observation that disagrees with the spec or a settled decision goes to Decisions needed.
 3. A trusted `product-fail` goes to a fix round; re-check the fix as in § Re-check after fixes, then dispatch the next E2E round with `--prev` and the fix as its basis.
 4. For `run-error` and `needs-human`, decide whether to send the worker back to operate again or to hand the item to the human. Tool reliability is limited, so allow reruns; stop when the item clearly cannot be done by the agent. For `verified-with-limits`, tick only what was verified and keep the limit as a human item. A `needs-human` item the return marks as resting on an agent step is never re-dispatched; a rerun cannot change it. Every item still unresolved — failed, still `run-error` after reruns, or `needs-human` — goes to the human in one consolidated report at the Human E2E gate, not item by item.
 5. A `needs-input` return is handled like `needs_input` in the Repair policy. A `blocked` return (environment or driver unavailable) hands the remaining items to the human, or stops for the user when the run cannot continue without them.
@@ -572,7 +581,8 @@ Applies to requirement changes or E2E findings (agent or human) after apply and 
 
 - **Amend or open new** — amend the existing change when intent and scope stay the same; open a new change for a new capability or a changed meaning.
 - **Docs and tests** — how the amendment is annotated in the change docs follows `opsx-propose-guide` `## Amendments`; which existing assertions may change follows `opsx-apply-guide` `## Amendment rounds`. Record the round in `_status.md`; Stage keeps its existing values.
-- **Gate** — an amendment the user requests directly skips the Changes review gate but is recorded in the run (`_memory.md` `## User decisions`). An amendment the orchestrator initiates returns to Changes review.
+- **Gate** — an amendment the user requests directly skips the Changes review gate but is recorded in the run (`_memory.md` `## User decisions`); when it edits change docs, the user's review of the change summary in the comparison below comes before the edit. An amendment the orchestrator initiates returns to Changes review.
+- **Before-and-after comparison** — when an amendment round edits change docs, follow orchestrator-pm `references/non-product-route.md` § 1 Requirements comparison through § 4 Edit, and § 6 User review, with the templates it links, inside this run. Put each round's files under `amend-NN/` in the run, never overwriting an earlier round; the PM-only parts (status changes, `findings/`, manager impact) do not apply in the factory. § 1's skip for a small edit to a single target with a clear request applies; when § 1 is skipped, the source is the user's original request.
 - **Dispatch** — dispatch confirmation still applies (rule 3). A user-requested amendment that names the worker to carry it out counts as that confirmation.
 - **Large-scale amendments** — the orchestrator marks the amendment as large-scale and hands it to a worker; the Check worker then verifies each test change the worker lists against `opsx-apply-guide` `## Amendment rounds` (Check prompt `amendment:` line).
 
@@ -608,7 +618,7 @@ If manual verification items remain unchecked, the user's verbal confirmation is
 
 ## 9. Status rollup (orchestrator)
 
-Keep user-facing status short; persist detail under `run_dir`. Output it on entering factory mode, on entering Converge, at each stage transition, at a human gate, on stop-for-human, and when the user asks for status. Other discussion replies do not carry it (§ 1b).
+Keep user-facing status short; persist detail under `run_dir`. Output it on entering factory mode, on entering Converge, at each stage transition, at a human gate, on stop-for-human, and when the user asks for status. When entering factory mode goes straight into discussion, the block leaves out Decisions needed; the other fields stay. On entering Converge, Decisions needed only points to the `needs decision` rows of `_converge-NN.md`; it does not repeat the list in the conversation. Other discussion replies do not carry it (§ 1b).
 
 ```markdown
 ## Factory status
@@ -622,7 +632,7 @@ Keep user-facing status short; persist detail under `run_dir`. Output it on ente
 - Reminders: <non-blocking reminders or none>
 ```
 
-`Decisions needed` lists only decisions that block the flow and are not already recorded. A decision that is recorded but still unanswered and still blocks the flow goes under `Blockers` with a pointer to its record, not under `Reminders`. Before sending, check the records the task designates (`.manager`, docs, run). Selection criteria follow `need-ask-user-guide` `## Present pending decisions at checkpoints`.
+`Decisions needed` lists only decisions that block the flow and are not already recorded. A decision that is recorded but still unanswered and still blocks the flow goes under `Blockers` with a pointer to its record, not under `Reminders`, except on entering Converge (above). Before sending, check the records the task designates (`.manager`, docs, run). Selection criteria follow `need-ask-user-guide` `## Present pending decisions at checkpoints`.
 
 ## 10. Stop
 

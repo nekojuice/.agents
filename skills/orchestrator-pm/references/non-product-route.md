@@ -6,7 +6,9 @@ Steps for editing a non-product managed object directly. Default steps run unles
 
 - Decompose the request; `explain` may be used. Compare it with the managed object's current content and with any decomposition the library keeps. List conflicts and design suggestions, and restate the request.
 - Write `requirements-comparison.md` at the run root from [../assets/requirements-comparison.template.md](../assets/requirements-comparison.template.md). Number every item; the conflict and design tables carry a user column.
-- Write it for a user who has not opened the sources. Every requirement, element, conflict, suggestion, and question states its content in plain words; the current-rule column says what the text says, not only where it is. A handoff item number or a section number may follow the content as its source, never replace it. Use the words of the sources, the user, or everyday speech; do not coin labels. A question says what is being asked and what each answer would change.
+- Write it for a user who has not opened the sources. Every requirement, element, conflict, suggestion, and question states its content in plain words; the current-rule column says what the text says, not only where it is. Every requirement, direction, and design suggestion names its source after its content, such as the user's words, a handoff item number, or a section number; one with no source is marked as the PM's proposal. A source follows the content, never replaces it. Use the words of the sources, the user, or everyday speech; do not coin labels. A question says what is being asked and what each answer would change.
+- Before listing a question, drop what the PM can decide itself per `need-ask-user-guide`. What the managed object should already require is written as a direction, not asked. A comparison with no questions is fine.
+- For a design the user proposes, check it against the existing rules first and give only the smallest mechanism that achieves the stated effect. The user's examples are not listed as new items.
 - Supporting evidence from other workspaces is optional and goes to `findings/`; project content stays in the run.
 - May skip: a small edit to a single target with a clear request.
 
@@ -17,12 +19,14 @@ Steps for editing a non-product managed object directly. Default steps run unles
 
 ## 3. Change decisions
 
-- One document per target under `changes/`, from [../assets/change-decision.template.md](../assets/change-decision.template.md).
+- One document per target under `changes/`, from [../assets/change-decision.template.md](../assets/change-decision.template.md). Each change row cites the requirements-comparison item it carries out, or the user's original request when section 1 is skipped.
 - `changes/_index.md` lists batches, dependencies, a manager-impact summary, and any question that comes up while writing the decisions.
+- Then write `changes/_summary.md`, the change summary for the user: one row per change, in words the user understands, with four columns: target and location, what the current text says, what it will say, and basis (the source from section 1, or the user's original request when section 1 is skipped).
 
 ## 4. Edit
 
-- Edit after the user reviews the change decisions and instructs the edit. Follow the managed object's own authoring rules, such as version and timestamp updates.
+- Edit after the user reviews the change summary and instructs the edit. Follow the managed object's own authoring rules, such as version and timestamp updates.
+- After the edit and before review, the PM checks the edit row by row once against the settled requirements comparison, or the user's original request when section 1 is skipped, and the change summary. This self-check does not replace section 5.
 - The item enters `in-delivery`.
 
 ## 5. Review (default)

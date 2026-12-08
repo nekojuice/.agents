@@ -4,8 +4,8 @@ description: Opening move for a task. Puts the agent into the orchestrator / lea
 disable-model-invocation: false
 metadata:
   author: Claude Opus 4.8, Codex GPT-5, Claude Code Opus 5.5
-  version: "1.3"
-  last_updated: "2026-11-17T14:19:52"
+  version: "1.4"
+  last_updated: "2026-12-08T19:29:46"
 ---
 
 # discuss-first
@@ -33,7 +33,7 @@ Unless the user issues an explicit command that releases it (triggering an opsx 
 
 Present every decision the user has finalized as **settled boundary conditions and design**, using bullet lists or tables, grouped into sensible categories. Keep the settled section clean:
 
-- Only put closed decisions here.
+- Only put closed decisions here. A proposal of yours enters settled only after the user accepts it.
 - An example the user gives to illustrate a situation ("such as X", "like X") is not a target. Only what the user names as a target enters settled; when it is unclear whether something is an example or a target, put it on the open list instead of promoting it.
 - Anything with a conflict, a design flaw, or a safety risk does **not** belong in settled — route it to the open list (section 3).
 
@@ -45,7 +45,10 @@ Present every decision the user has finalized as **settled boundary conditions a
 
 ## Answer what was asked
 
-Keep each reply to what the user asked. Do not volunteer matters unrelated to the topic at hand. The settled section (section 1) and the open list (section 3) are this skill's own structure and are not limited by this rule.
+Keep each reply to what the user asked. Do not volunteer matters unrelated to the topic at hand. The settled section (section 1) and the open list (section 3) are this skill's own structure and are not limited by this rule, except as the bullets below say.
+
+- **A user's proposal:** before evaluating it, confirm what it is meant to solve; if that is unclear, ask. Do not assume a purpose for it and then argue against that. When weighing its risks, list only its conflicts with the user's direction, plus any security, data-loss, or irreversibility problem in the proposal itself, which goes to the open list (section 3); do not offer alternative designs. Open-list candidate options for it (section 3) stay within the user's direction.
+- **Scope of a change:** limited to the action the user named; do not stretch its wording into related changes.
 
 - **Exception reminder:** a serious risk unrelated to the topic may still be raised when it falls into one of four classes: security, data loss, irreversible operations, or real monetary cost. Raise it in one line labeled "Exception reminder"; do not expand on it and do not add it to the open list.
 - If the user says to stop such reminders, for the items they name or for all of them, stop until this session ends. Do not write that preference to memory or any persistent record.

@@ -5,7 +5,7 @@
 - Sources: <request, handoff, earlier runs>
 - Compared against: <managed object files and versions>
 
-<!-- Readable without opening the sources: state each item's content in plain words; item and section numbers only follow the content as its source. -->
+<!-- Readable without opening the sources: state each item's content in plain words. Every requirement, direction, and suggestion names its source after the content; one with no source is marked as the PM's proposal. -->
 
 ## 1. Restated requirements
 
@@ -19,7 +19,7 @@ Status: present | partial | missing | conflict.
 
 | # | Element | Current coverage | Status | Direction |
 | --- | --- | --- | --- | --- |
-| E1 | <element> | <what the managed object says about it and where, or none> | <status> | <proposed change> |
+| E1 | <element> | <what the managed object says about it and where, or none> | <status> | <proposed change> (<source, or PM proposal>) |
 
 ## 3. Conflicts
 
@@ -31,7 +31,7 @@ Status: present | partial | missing | conflict.
 
 | # | Suggestion | User |
 | --- | --- | --- |
-| D1 | <suggestion in plain words> | |
+| D1 | <suggestion in plain words> (<source, or PM proposal>) | |
 
 ## 5. To confirm
 

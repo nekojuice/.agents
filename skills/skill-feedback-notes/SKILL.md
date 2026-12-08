@@ -3,15 +3,17 @@ name: skill-feedback-notes
 description: >-
   Records skill feedback notes during factory, manager, or helper work (and in a worker the
   orchestrator authorized) whenever the work involves changing a skill, making a skill, or
-  tracking a skill's quality; handles the notes at closing by handing them to the manager that
-  revises skills, and records a comparison of a new skill version against the old one when a
-  session holds both. Use when that work involves such intent, whether stated or implied. Not
-  for ordinary work that merely uses a skill without any such intent.
+  tracking a skill's quality, or the user corrects the agent's behavior; handles the notes at
+  closing by handing them to the manager that revises skills, and records a comparison of a new
+  skill version against the old one when a session holds both. Use when that work involves such
+  intent, whether stated or implied, or when the user corrects the agent's behavior during that
+  work. Not for ordinary work that merely uses a skill without any such intent or behavior
+  correction, or for sessions without a factory, manager, or helper run.
 disable-model-invocation: false
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.1"
-  last_updated: "2026-11-17T14:19:52"
+  version: "1.2"
+  last_updated: "2026-12-08T19:23:18"
 ---
 
 # skill-feedback-notes
@@ -20,14 +22,16 @@ Corrections a user gives while a skill is in use are the raw material for improv
 
 ## When to record
 
-Start when the work involves changing a skill, making a skill, or tracking a skill's quality, whether the user says so or the task is about it. Create the notes file when the first item worth recording appears. Keep one notes file per run or workspace.
+Start in a factory, manager, or helper run (or a worker the orchestrator authorized) when the work involves changing a skill, making a skill, or tracking a skill's quality, whether the user says so or the task is about it, or as soon as the user corrects the agent's behavior. Create the notes file when the first item worth recording appears. Keep one notes file per run or workspace.
+
+Write each entry into the notes file at the moment it happens (a worker follows § Where); never keep it only in the conversation or leave it for closing. Compaction loses what was not written to a file.
 
 ## Where
 
 - **Factory** — `run_dir/_skill-notes.md`.
 - **Manager** — `skill-notes.md` at the run root.
 - **Helper** — `skill-notes.md` in its own workspace, next to its context file. When hosted in another role's run, use that run's notes file unless the contract says otherwise.
-- **Worker** — record only when the orchestrator's assignment authorizes it. Put the entries in the return; the orchestrator writes them into its notes file.
+- **Worker** — record only when the orchestrator's assignment authorizes it. Put the entries in the return; the orchestrator writes them into its notes file as soon as the return arrives.
 
 ## What to record
 
@@ -38,7 +42,7 @@ One entry per item:
 - what the user wanted;
 - the user's own words;
 - the reason, only when the user gave one;
-- the skill involved and its version.
+- the skill involved and its version, or `no matching skill` when none applies.
 
 When the notes will be used to make or revise a general-purpose skill, write each entry de-identified with placeholders, including the quoted user words (replace identifying names with placeholders and keep the rest verbatim); keep project data in the run's research or verification files, not in the notes.
 

@@ -4,8 +4,8 @@ description: Authoring discipline for the commanding agent who runs the opsx (Op
 disable-model-invocation: false
 metadata:
   author: Cursor Grok 4.5, Codex GPT-5, Claude Code Opus 5.5
-  version: "1.7"
-  last_updated: "2026-11-04T10:24:00"
+  version: "1.8"
+  last_updated: "2026-12-08T19:22:59"
 extends: openspec-propose
 ---
 
@@ -30,6 +30,8 @@ The scoping question is always: **does this change, as a whole, form one coheren
 
 - **Split** when a change mixes unrelated concerns, spans layers that would review better separately, or is too large to reason about as a single unit.
 - **Merge / keep together** when a piece is too small to stand alone, or is meaningless without its sibling work.
+
+Scripts that change a production environment (e.g. database change scripts) are deliverables of the change: the tasks place them inside the project, following the project's precedent, and deliver them with the code, never in a workflow's working folder (e.g. an orchestrator's run folder). Who writes such a script and where it lives are separate questions.
 
 **Do not write anything about committing into the change documents, and do not perform commits as part of producing the package.** Whether and when to commit is entirely the user's decision and lies outside the scope of the task package. The "unit of work" framing above is only a sizing guide for you — it must never appear in the change as an instruction or action.
 
@@ -72,6 +74,8 @@ Boundary conditions and assumptions are decided by **you (the agent) in the mome
 
 Neither track may be skipped. The document keeps the implementer aligned; the conversation report gives the user the chance to change course.
 
+When the user specifies the value of something, that value is its entire content: do not keep other existing defaults there on your own. Not keeping them is a decision made on the user's behalf; disclose it on both tracks.
+
 ### Per-change allocation (series)
 
 A pre-propose discussion worksheet is **input for allocation**, not content to paste. When packaging one or more changes:
@@ -98,7 +102,7 @@ Lay down, in `tasks.md`, a skeleton of how the change should be verified so the 
 - For work that only needs checking rather than testing, state **what should be checked**.
 - Mark any end-to-end / browser-driven verification as **E2E** — never something the implementing session drives itself. A coordinating workflow may send it to a dedicated E2E reviewer first (`opsx-apply-guide` section 3); what remains goes to the developer.
 - Write E2E items at the level `opsx-apply-guide` section 4 sets, grouped by screen, and only where human judgment is needed — not what unit tests or hard checks already cover (`need-ask-user-guide`). That section is the canonical rule and holds the placeholder contrast.
-- **Safety boundary** — no step may run a command that prints secret values; to check that a secret exists, list only the file name. No step may call a paid external service. If verification genuinely needs a real paid service, mark it as such and note the cost and side effects; an E2E reviewer runs it only within a scope the user approves, otherwise it stays human-only.
+- **Safety boundary** — no step may run a command that prints secret values; to check that a secret exists, list only the file name. No step may call a paid external service. If verification genuinely needs a real paid service, mark it as such and note the cost and side effects; an E2E reviewer may call only paid endpoints the project's rules or the user listed in advance, and everything else is human acceptance, so mark a check that needs an unlisted paid endpoint as human acceptance, not as E2E pending approval (full rule: `e2e-review` Boundaries).
 
 This is only a skeleton. The final, concrete verification list is produced by the implementing session (it may differ from what was foreseen here) and confirmed with the user then. Do not turn the skeleton into a rigid script.
 

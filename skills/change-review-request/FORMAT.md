@@ -53,6 +53,7 @@ Ask the reviewer to mark each row **pass** / **gap** / **unclear** in the respon
 | --- | --- | --- | --- |
 | A | … | | |
 | B | … | | |
+| <next letter> | Does the change contain a design with no basis in the settled requirements or the decision context sources that it does not disclose? | | |
 
 Also require an overall verdict in the response:
 - `ready to apply` / `needs doc fix` / `needs user clarify`
@@ -82,6 +83,8 @@ Group by level, highest first; tag each entry with its level. Write `none` under
 ```
 
 The paragraph in request §4 that invites concerns beyond the checklist is fixed text; every brief keeps it.
+
+The last row of request §4, on designs without a basis, is also fixed; every checklist includes it. Judge it **gap** when the change contains such a design without disclosing it: disclosing or removing the design fixes it. An agent assumption the change discloses passes.
 
 The level list in request §5 (with the change package as level 4) keeps the same meaning as the master copy in `code-review` step 3.
 

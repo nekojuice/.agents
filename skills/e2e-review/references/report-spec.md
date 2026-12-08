@@ -99,7 +99,7 @@ Labels follow the round's report language (`task.locale`, taken from the PROJECT
 | `api` | Observed through an API surface |
 | `db` | Read from the database |
 
-- A checklist item about screen behavior that was verified only through `api` or `db` is a limit on that check, not a full pass; list it under `limits`.
+- A checklist item about screen behavior that was verified only through `api`, `db`, or document data (such as API docs) is a limit on that check, not a full pass; list it under `limits`. A check judged only from documentation is such a limit (the item is `verified-with-limits`): `via` records the route actually read, and the limit says "documentation only".
 - A rejection the screen blocks before sending a request says nothing about the server's rejection; when the item concerns server behavior (for example "rejected saves leave no record"), verify it through `api` as well.
 - `checks[].agent` marks a judgment that rests on an agent-operated recipe step. Recipes are not yet an acceptance basis: the report lists these checks under the conclusion, and an item with such a check stays `needs-human` even when it passes.
 

@@ -32,7 +32,7 @@ Registered in `config/env.json` `surfaces`. Keep only the surfaces this project 
 - Browser: <browser>
 - Writable data: <data scope the worker may write, and what needs superior approval>
 - Untouchable data: <data the worker must never write or log in to>
-- External services: <none unless the user approves a scope>
+- External services: <paid endpoints the worker may call, listed here in advance (none if not listed here or by the user in advance, e.g. in the dispatch; other paid checks go to human acceptance only); other external websites: none unless the user approves a scope>
 - Dry runs: `dryAllow` lets login and logout pass (<paths>); `dryBlock` stops requests with side effects whatever their method (<paths, e.g. an export that writes an audit row, or none>)
 - Test data identification: <naming prefix, dedicated accounts, notes field; data left in the test environment is expected>
 - Pending confirmation: <items the superior or user must decide>

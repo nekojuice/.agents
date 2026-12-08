@@ -11,9 +11,9 @@
 
 ## Changes
 
-| # | Location | Action | Content |
-| --- | --- | --- | --- |
-| 1 | <file and section> | add / modify / delete | <the resulting rule, stated at rule level, not the full final text> |
+| # | Location | Action | Content | Source |
+| --- | --- | --- | --- | --- |
+| 1 | <file and section> | add / modify / delete | <the resulting rule, stated at rule level, not the full final text> | <requirements-comparison item number, or the user's original request> |
 
 ## Not changed
 

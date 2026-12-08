@@ -13,8 +13,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.3"
-  last_updated: "2026-11-04T17:55:29"
+  version: "1.4"
+  last_updated: "2026-12-08T19:29:46"
 extends: playwright-cli
 ---
 
@@ -39,7 +39,7 @@ Questions go to the superior: missing input, write permission, missing accounts,
 
 ## Required input
 
-Return `needs-input` to the superior when any required item is missing. Return `blocked` when the environment or a driver is unavailable (site down, tool missing) and the remaining items cannot be operated; say which items and why in `notes`.
+Return `needs-input` to the superior when any required item is missing. Return `blocked` when the environment or a driver is unavailable (site down, tool missing) and the remaining items cannot be operated, or when a precondition under Boundaries cannot be confirmed and the user cannot supply it; say which items and why in `notes`.
 
 | Item | Required | Notes |
 | --- | --- | --- |
@@ -56,7 +56,8 @@ Return `needs-input` to the superior when any required item is missing. Return `
 ## Boundaries
 
 - Never touch a production environment. Work only in the test environment PROJECT.md names.
-- Do not call paid external services or external websites unless the user approves the scope.
+- Call paid external services only at endpoints the project's rules (e.g. PROJECT.md Operating limits) or the user listed in advance. Do not put other paid endpoints forward for approval yourself; checks that need them are listed for human acceptance only. Do not call external websites unless the user approves the scope.
+- When the dispatch asks you to start a process that handles work automatically, writes data, or calls external services, first confirm the preconditions the dispatch lists. If one cannot be confirmed, do not start it: return `needs-input` when the user can supply or confirm the precondition, otherwise `blocked`, and name the precondition in `notes`; items that do not depend on the process continue and are reported in `items` as usual. Without such a request, Startup step 4 applies.
 - Do not modify the product's code, configuration, or specifications. Write only to the project's `.e2e/` folder and the execution workspace (`e2e-review/`).
 - Do not commit or push. Commits of `.e2e/` are the superior's decision.
 - Write test data only within the granted permission (`data_write`). Login, logout, page-open, and query audit entries are expected side effects; list them in the report.
@@ -115,7 +116,7 @@ Full rules and the result format: [references/report-spec.md](references/report-
 
 - Every pass or fail needs evidence; value evidence beats screenshots. No evidence means inconclusive.
 - Check sources: `script`, `value`, `visual`, `not-run`, `run-error`. Visual-only, not-run, and run-error checks are always inconclusive.
-- Record how each check was verified (`via`: web, api, db). A screen behavior verified only through the API is a limit, not a full pass of a screen item.
+- Record how each check was verified (`via`: web, api, db). A screen behavior verified only through the API, the database, or document data (such as API docs) is a limit, not a full pass of a screen item.
 - Recipes are not yet an acceptance basis. Mark checks whose judgment rests on an agent-operated recipe step (`agent`); their items stay `needs-human` even when the check passes.
 - Report failures as they are. Never loosen a check to make it pass.
 - Tell product failures from tool failures. Fix the tool and rerun in the same round folder, keeping both runs in the report; if it cannot be fixed, the check is inconclusive with source `run-error`. When only the checking code was wrong and rerunning would write data again, write a scratch script in the round folder (`scratch/`) that reads the round's existing value files and recomputes the check without sending any request, save its output in `values/`, then record the correction with `amend`, citing the script and its output as evidence; the original judgment stays beside the correction and the superior reviews it. See [references/tools.md](references/tools.md).

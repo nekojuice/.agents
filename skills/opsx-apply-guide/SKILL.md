@@ -4,8 +4,8 @@ description: Implementation discipline for the session applying an opsx (OpenSpe
 disable-model-invocation: false
 metadata:
   author: Cursor Grok 4.5, Codex GPT-5, Claude Code Opus 5.5
-  version: "1.5"
-  last_updated: "2026-11-04T10:24:00"
+  version: "1.6"
+  last_updated: "2026-12-08T19:22:59"
 extends: openspec-apply-change, test-first
 ---
 
@@ -80,7 +80,8 @@ When you finish the change, produce the list of things a developer should verify
   - Too fine for broad: "Click `<control>`; message `<text>` appears."
   - Broad: "On `<screen>`, complete one `<flow>` and confirm the result."
   - Focused: "Cause: `<cause>`. Enter an invalid `<field>` on `<screen>`; `<field>` is highlighted and `<message>` appears."
-- **Safety boundary** — the same as in `opsx-propose-guide` section 5: no step may run a command that prints secret values; to check that a secret exists, list only the file name. No step may call a paid external service. If verification genuinely needs a real paid service, mark it as such and note the cost and side effects; an E2E reviewer runs it only within a scope the user approves, otherwise it stays human-only.
+- When an item asks the user to run a script that changes a production environment, it first states what the script changes and why, then gives the command.
+- **Safety boundary** — no step may run a command that prints secret values; to check that a secret exists, list only the file name. No step may call a paid external service. If verification genuinely needs a real paid service, mark it as such and note the cost and side effects; an E2E reviewer may call only paid endpoints the project's rules or the user listed in advance, and everything else is human acceptance (full rule: `e2e-review` Boundaries).
 
 Deliver this list on **both** tracks:
 

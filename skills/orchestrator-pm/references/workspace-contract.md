@@ -85,7 +85,7 @@ Store worker artifacts by default. Give each worker one or more unique paths; th
 
 ### `changes/`
 
-Store change-decision documents for the Non-product route, named `<NN>-<target>.md`, one per edit target, with `_index.md` for batches, dependencies, and pending confirmations. Use this directory only on that route. The route's requirements comparison sits at the run root as `requirements-comparison.md`.
+Store change-decision documents for the Non-product route, named `<NN>-<target>.md`, one per edit target, with `_index.md` for batches, dependencies, and pending confirmations, and `_summary.md` for the change summary the user reviews before the edit. Use this directory only on that route. The route's requirements comparison sits at the run root as `requirements-comparison.md`.
 
 ### `reviews/`
 

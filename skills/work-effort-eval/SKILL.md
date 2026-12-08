@@ -11,8 +11,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.0"
-  last_updated: "2026-11-18T15:40:43"
+  version: "1.1"
+  last_updated: "2026-12-08T19:29:46"
 ---
 
 # work-effort-eval
@@ -44,7 +44,7 @@ Report the axes separately; never convert one into another. Counts are totals fo
 | --- | --- | --- |
 | Volume | How much work there was | Agent working time, tokens when known, files touched, number of changes. Reference only: much easy work also takes long |
 | Agent load | How hard the work was on the agent | Self-fix rounds; review rounds that needed fixes; Check and E2E fix rounds; `needs_input` and stop-for-human events; session handoffs or context compactions; share of clarification items the agent settled itself versus raised to the user. Count E2E `run-error` reruns separately: they reflect tools, not the task |
-| User load | How much the user had to carry | User interaction time; exchanges; items in decision lists; recommendations the user overrode; user corrections and things the agent did wrong on its own; process reminders the user had to give; amendment rounds the user started; human E2E items left because the agent could not verify them; information the user supplied that the agent could have looked up (`available, not checked`) |
+| User load | How much the user had to carry | User interaction time; exchanges; items in decision lists; recommendations the user overrode; user corrections and things the agent did wrong on its own; process reminders the user had to give; process changes the user asked for; amendment rounds the user started; human E2E items left because the agent could not verify them; information the user supplied that the agent could have looked up (`available, not checked`) |
 
 ## Part 1: record while working (orchestrator)
 
@@ -76,15 +76,16 @@ Run: <run path>
 ```
 
 - **Sessions** — one row per orchestrator session, including one that takes over after a handoff.
-- **Checkpoints** — take the time from the OS, local time with offset. Stamp discussion start, convergence, action start, each human gate, each dispatch and each worker return, and closing. Most hosts do not show the agent message timestamps, so checkpoints are the only clock. When the record starts after the discussion began, stamp the discussion start if it is known, otherwise mark it `not recorded`.
-- **Events** — record only what the orchestrator alone can see: user corrections, things the agent did wrong without asking, overridden recommendations, process reminders, information the user supplied, session handoffs and context compactions (record one when taking over or resuming), and skill problems. Mark the source skill or role (apply, Check, E2E, reviewer, orchestrator) when it is clear.
+- **Checkpoints** — take the time from the OS, local time with offset. Stamp discussion start, convergence, the start of changes (the action start after convergence; on a manager's Non-product route, when the edits begin), each human gate, each dispatch and each worker return, the start and hand-over of each document drafted for the user, each interruption and resume, and closing. Most hosts do not show the agent message timestamps, so checkpoints are the only clock. When the record starts after the discussion began, stamp the discussion start if it is known, otherwise mark it `not recorded`.
+- **Events** — record only what the orchestrator alone can see: user corrections, things the agent did wrong without asking, overridden recommendations, process reminders, process changes, information the user supplied, session handoffs and context compactions (record one when taking over or resuming), and skill problems. When the user says a question should not have been asked or could not be understood, record a user correction. Mark the source skill or role (apply, Check, E2E, reviewer, orchestrator) when it is clear.
 - **Skill problems** — when the user's feedback points at a skill, record it per `skill-feedback-notes` as usual and also add an event here. One does not replace the other.
-- The main work comes first. Write events when they happen rather than recalling them at closing, since compaction and handoffs lose them, but never interrupt the work to record. Do not copy signals that files already hold; the eval worker counts those.
+- The main work comes first. A checkpoint or an event is a single edit and does not count as interrupting the work: write each when it happens rather than leaving it for closing, since compaction and handoffs lose what is left for later. Do not copy signals that files already hold; the eval worker counts those.
 
 ### Time
 
-- **User interaction time** — inside interactive stretches (discussion, convergence, human gates), count each gap between consecutive checkpoints in full when it is within the idle threshold, default 30 minutes. For a longer gap, count `min(gap, exchanges × threshold)`, using the exchanges recorded for that gap; with no exchanges, count zero.
-- **Agent working time** — sum the stretches from dispatch to worker return, the build pass under automation, and the stretches where the orchestrator works on its own without waiting for the user (from action start to the next human gate or interactive checkpoint).
+- **User interaction time** — inside interactive stretches (discussion, convergence, human gates), count each gap between consecutive checkpoints in full when it is within the idle threshold, default 30 minutes, except the stretch spent drafting a document for the user, which counts as agent working time. For a longer gap, count `min(gap, exchanges × threshold)`, using the exchanges recorded for that gap; with no exchanges, count zero.
+- **Agent working time** — sum the stretches from dispatch to worker return, the build pass under automation, and the stretches where the orchestrator works on its own without waiting for the user (from the start of changes to the next human gate or interactive checkpoint). The stretch from the start to the hand-over of a document drafted for the user counts here even inside discussion, not as user interaction time.
+- **Interruptions** — no time counts between an interruption and its resume. When an interruption could not be stamped as it happened (for example, a usage limit), stamp it on resume at the last known activity (the previous checkpoint, the last file write, or the last commit) and mark it estimated.
 
 ## Part 2: evaluate at closing (eval worker)
 
@@ -108,15 +109,15 @@ Closing always includes the evaluation while the skill is enabled; it needs no g
 The eval worker does only the following, plus § Anchors, § Attribution, and § Report. It does not keep `_effort.md`, dispatch, or write handoffs.
 
 - Counts the signals files already hold, within the window:
-  - factory: `change-review-response-NN.md`; `self_fix_rounds_used` in apply results, summed over changes; `check-*-code-review.md`; amendment rounds, gate events, and Decisions needed in `_status.md`; `## Pending decisions` in `_notes.md`; `e2e-review/` round folders; `_needs-input.md`; items left for the human in `_review-checklist.md`; commit times;
-  - manager: reply rounds and the Conflicts and To confirm rows in requirements comparisons; `reviews/_triage*.md`; change decisions; commit times.
+  - factory: `change-review-response-NN.md`; `self_fix_rounds_used` in apply results, summed over changes; `check-*-code-review.md`; amendment rounds, gate events, and Decisions needed in `_status.md`; `## Pending decisions` in `_notes.md`; `needs decision` rows in `_converge-NN.md`, counted once when `_status.md` only points to them; `e2e-review/` round folders; `_needs-input.md`; items left for the human in `_review-checklist.md`; commit times;
+  - manager: reply rounds and the Conflicts and To confirm rows the user must answer in requirements comparisons; `reviews/_triage*.md`; change decisions; commit times.
 - Finds signals the orchestrator did not record when the files show them, and marks the rest `not recorded`.
 - Records its own model, platform, and version.
 
 ### Report: `eval-effort.md`
 
 - Header: run, date, task type, eval model, platform, and version, and the user's anonymous code or proficiency label when the run records one.
-- Counts per axis, each with its source.
+- Counts per axis, each with its source. Beside review rounds, list the number of findings and, when the reviews record a severity, of high-severity findings, as counts only, not graded.
 - Grades per axis, with the signals that decided them.
 - Signals not recorded.
 - Attribution: each hotspot, its layer, its evidence, and the suggested outlet.
@@ -141,6 +142,11 @@ Grade each anchored signal low, medium, or high from the run totals. An axis tak
 | User load | User-started amendment rounds | 0 | 1 | ≥ 2 |
 | User load | Human E2E items left | 0–2 | 3–5 | ≥ 6 |
 | User load | Available, not checked | 0 | 1 | ≥ 2 |
+
+- **Review rounds needing fixes** — count per reviewed object: each review of it that needed fixes, whether the first review or a re-review, counts one round; reviewers dispatched together on the same object count as one round. Rounds on different objects are not added; the object with the most rounds decides the grade.
+- **Process reminders** — only reminders about an existing step the agent missed or departed from. A new requirement the user places on the process, including a constraint stated in advance, is a process change, reported as a count only.
+- **Decision-list items** — count only the rows the user must answer; rows already settled when written, which only register a decision, do not count.
+- **User-started amendment rounds** — include a review the user adds and an amendment round the orchestrator proposed that the user widened.
 
 ## Attribution
 

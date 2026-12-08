@@ -10,8 +10,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Cursor Grok 4.5, Claude Code Opus 5.5
-  version: "1.2"
-  last_updated: "2026-11-10T17:16:31"
+  version: "1.3"
+  last_updated: "2026-12-08T19:23:15"
 extends: change-review-response
 ---
 
@@ -55,7 +55,7 @@ List existing `change-review-request-*.md` in `run_dir`. Use the next two-digit 
 
 Create `run_dir/change-review-request-NN.md` using every section in [FORMAT.md](FORMAT.md) (Meta; Settled user requirements; Design principles for judgment; Review checklist; Reference paths — change package, decision context sources, optional paths).
 
-Meta must set **Expected response** to `change-review-response-NN.md` (same `NN`). Checklist rows must be answerable as **pass** / **gap** / **unclear** from the change docs alone, consulting the listed decision context sources when in doubt. Keep FORMAT's fixed invitation for reviewer concerns in §4; do not remove it. For a plan, the checklist also covers each item `orchestrator-factory` § Plan route step 1 requires.
+Meta must set **Expected response** to `change-review-response-NN.md` (same `NN`). Checklist rows must be answerable as **pass** / **gap** / **unclear** from the change docs alone, consulting the listed decision context sources when in doubt. Keep FORMAT's fixed invitation for reviewer concerns in §4; do not remove it. Every checklist includes FORMAT §4's fixed row on designs without a basis that the change does not disclose. For a plan, the checklist also covers each item `orchestrator-factory` § Plan route step 1 requires.
 
 **Done when:** the file exists at that path, cites the change package, and names the expected response filename.
 

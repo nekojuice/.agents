@@ -12,8 +12,8 @@ description: >-
 disable-model-invocation: true
 metadata:
   author: Codex GPT-5.6-Sol, Claude Code Opus 4.8, Claude Code Opus 5.5
-  version: "1.10"
-  last_updated: "2026-12-03T08:47:50"
+  version: "1.11"
+  last_updated: "2026-12-08T19:29:46"
 extends: pm-status-review, pm-intake-triage, pm-factory-handoff, pm-investigation-worker, peer-agent-coordination
 ---
 
@@ -48,8 +48,8 @@ Read these when their topic becomes active:
 - When changing completion state, read [references/completion-precedence.md](references/completion-precedence.md).
 - When promoting facts or decisions, read [references/library-provenance.md](references/library-provenance.md).
 - On the Non-product route, read [references/non-product-route.md](references/non-product-route.md).
-- When the work involves changing a skill, making a skill, or tracking a skill's quality, follow `skill-feedback-notes`.
-- When a run is created, record `_effort.md` per `work-effort-eval` and evaluate at closing. When the user says not to use it, record that in `_run.md` and stop.
+- When the work involves changing a skill, making a skill, or tracking a skill's quality, or when the user corrects the agent's behavior in a manager run, follow `skill-feedback-notes`.
+- When a run is created, record `_effort.md` per `work-effort-eval` and evaluate at closing. Stamp each checkpoint when it happens: each dispatch and each worker return, each human gate, the start of changes, the start and hand-over of each document drafted for the user, and each interruption and resume. When the user says not to use it, record that in `_run.md` and stop.
 - When a run produces a deliverable for the user and the user gives no output path, follow `deliverables-guide`.
 
 ## Enter PM mode
@@ -71,8 +71,8 @@ On this route, "no product implementation" does not apply to text edits of the m
 
 1. Requirements comparison (default) — decompose the request against the managed object.
 2. Settle with the user — every open item, round by round.
-3. Change decisions — one per target under `changes/`, plus an index.
-4. Edit — only after the user reviews the change decisions and instructs the edit; a PM-initiated edit stops and asks first.
+3. Change decisions — one per target under `changes/`, plus an index and a change summary for the user.
+4. Edit — only after the user reviews the change summary and instructs the edit; a PM-initiated edit stops and asks first.
 5. Review (default) — reviewers check the edit; the PM triages their findings before fixing.
 6. User review — git diff or an equivalent before/after diff. This is the formal checkpoint.
 7. Manager impact — drafted into `staging/`, applied after the user checks it.
@@ -158,7 +158,7 @@ Stop for the human when:
 - A PM-assessed completion conflicts with human acceptance.
 - A candidate is ready to become a factory handoff.
 - An automation plan needs approval.
-- A write outside `.manager/**` would be required, except as Hard rule 3 allows. Edits to a non-product managed object under the Non-product route need the user's instruction before editing and the user's git diff review or an equivalent before/after diff after it.
+- A write outside `.manager/**` would be required, except as Hard rule 3 allows. Edits to a non-product managed object under the Non-product route need the user's instruction after reviewing the change summary before editing, and the user's git diff review or an equivalent before/after diff after it.
 - Investigation would require mutating a product repository or external system.
 
 ## PM status rollup

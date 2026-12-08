@@ -114,7 +114,7 @@ Each delivery is a version folder under `deliverables/` per `deliverables-guide`
 Main report sections (template: `assets/risk-report.template.md`):
 
 1. Conclusions: scope; risk summary, whose first sentence gives, per severity, how many items are not yet fixed in production (every status except ✅) and how many are P0, and whose second sentence states the worst consequence in plain words; top-priority list.
-2. Legend and premises: status legend, severity definitions (§1.4), priority definitions, the meaning of the confidence score in one line, versions compared, environment premises the user stated and the items they affect.
+2. Legend and premises: status legend, severity definitions (§1.4), priority definitions, the meaning of the confidence score in one line, the line-number rule (`file:line` counted by LF only), versions compared, environment premises the user stated and the items they affect.
 3. Overview: counts by severity and status, taken from the summary table.
 4. Summary table.
 5. Details: one section per item, in the same order as the summary table: priority, then severity. IDs are assigned in this order at the first delivery and never renumbered afterwards; new items take the next free number, and items that no longer hold are listed as removed in the difference section. Items marked Needs confirmation are collected again at the end of the details as a list of what is missing and who can confirm, citing item IDs.

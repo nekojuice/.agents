@@ -21,6 +21,8 @@ General checks, on every file:
       outside standard (RFC, ASVS, ISO, NIST, OWASP, PCI, CWE, CIS, ...) is skipped, because it
       points elsewhere, and so is one followed by "of", "in", or "from" and such a name
       (section 3 of RFC 7231). Code blocks (fenced or indented) and inline code are skipped.
+      Known limits: headings numbered with Roman numerals or 壹貳參 are not recognized, and the
+      parser is a heuristic, not a full markdown parser; judge an odd result by reading the file.
   G2. Links (markdown links and images, reference definitions, html href and src) must stay in
       the delivery: a relative target must exist inside --root with the same letter case;
       file: URLs and absolute paths are errors. Web links, linked or bare, to private
@@ -350,8 +352,9 @@ MD_LINK = re.compile(
     r"!?\[[^\]]*\]\(\s*(<[^>]*>|[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)"
     r"(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?\s*\)"
 )
-MD_REFDEF = re.compile(r"^\s{0,3}\[(?!\^)[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)")
-REFDEF_TARGET = re.compile(r"^(?:[A-Za-z][\w+.-]*:|[./#]|[\w%~-]+(?:[/\\][\w.%~-]+)*\.[A-Za-z][A-Za-z0-9]{0,7}(?:[?#]\S*)?$)")
+MD_REFDEF = re.compile(r"^\s{0,3}\[(?!\^)[^\]]+\]:\s*<?(\S+?)>?(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?\s*$")
+LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
+REFDEF_TARGET = re.compile(r"^(?:[A-Za-z][\w+.-]*:|[./#]|[\w%~.-]+(?:[/\\][\w.%~-]+)*\.[A-Za-z][A-Za-z0-9]{0,7}(?:[?#]\S*)?$)")
 MD_AUTOLINK = re.compile(r"<((?:https?|file|ftp)://[^>\s]+)>", re.I)
 BARE_URL = re.compile(r"(?<![(<\"'=])\b((?:https?|ftp)://[^\s<>()\"']+)", re.I)
 RAW_ATTR = re.compile(r"\b(?:href|src)\s*=\s*[\"']([^\"']*)[\"']", re.I)
@@ -362,8 +365,9 @@ AFTER_REF = re.compile(r"\s*(?:of|in|from)\b", re.I)
 
 
 def active(v):
-    """Browsers drop tabs, newlines, and spaces inside a URL scheme, so java&#9;script: still runs."""
-    return re.sub(r"[\x00-\x20]", "", v).lower().startswith(ACTIVE_SCHEMES)
+    """Browsers trim leading and trailing spaces and controls, and drop tabs and newlines anywhere,
+    so java&#9;script: still runs."""
+    return re.sub(r"[\t\n\r]", "", v).strip("".join(map(chr, range(33)))).lower().startswith(ACTIVE_SCHEMES)
 
 
 def srcset_urls(v):
@@ -381,7 +385,7 @@ def srcset_urls(v):
         else:
             depth = 0
             while j < len(v) and not (v[j] == "," and depth == 0):
-                depth += {"(": 1, ")": -1}.get(v[j], 0)
+                depth = max(0, depth + {"(": 1, ")": -1}.get(v[j], 0))
                 j += 1
         if url:
             urls.append(url)
@@ -433,32 +437,42 @@ def heading_numbers(headings):
 
 
 def safe_url(t):
-    """Hide user info and query values so a check never prints a credential found in a link."""
-    t = re.sub(r"(//)[^/@\s]+@", r"\1***@", t)
-    t = re.sub(r"([?&;][^=&#;\s]+=)[^&#;\s]+", r"\1***", t)
+    """Hide user info, path parameters, the query, and the fragment, so a check never prints a
+    credential found in a link. A token in the path itself is still printed."""
+    t = re.sub(r"(//)[^/?#\s]*@", r"\1***@", t)
+    t = re.sub(r"(;[^=;/?#\s]+=)[^;/?#\s]+", r"\1***", t)
+    t = re.sub(r"\?[^#\s]*", "?***", t)
     t = re.sub(r"#.+", "#***", t)
     return t[:100]
 
 
 def md_structure(text):
     lines, headings, links = [], [], []
-    fence, prev, indented = None, "", False
+    fence, prev, indented, in_list = None, "", False, False
     for n, line in enumerate(text.split("\n"), 1):
         line = line.rstrip("\r")
-        if fence is None and re.match(r"^( {4}|\t)", line) and (not prev.strip() or indented):
+        if fence is None and line.strip():
+            if LIST_ITEM.match(line):
+                in_list = True
+            elif not re.match(r"^( {2,}|\t)", line):
+                in_list = False
+        if fence is None and not in_list and re.match(r"^( {4}|\t)", line) and (not prev.strip() or indented):
             indented = True
             prev = line
             continue
         indented = False
-        if fence is None and re.match(r"^\s{0,3}(=+|-+)\s*$", line) and prev.strip() and not prev.lstrip().startswith(("|", "-", "*", ">")):
+        if (fence is None and re.match(r"^\s{0,3}(=+|-+)\s*$", line) and prev.strip()
+                and not LIST_ITEM.match(prev) and not prev.lstrip().startswith(("|", ">"))):
             headings.append(prev.strip())
         m = re.match(r"^\s{0,3}(`{3,}|~{3,})", line)
         if m:
             if fence is None:
                 fence = m.group(1)[0]
+                prev = ""
                 continue
             if m.group(1)[0] == fence:
                 fence = None
+                prev = ""
                 continue
         if fence:
             continue
@@ -490,6 +504,7 @@ class HtmlText(html.parser.HTMLParser):
     FRAMES = {"iframe", "frame", "frameset", "object", "embed", "applet"}
     EMBED_ATTRS = {"src", "srcset", "poster", "data", "xlink:href", "background", "lowsrc", "dynsrc"}
     LINK_TAGS = {"a", "area"}
+    URL_ATTRS = EMBED_ATTRS | {"href", "action", "formaction", "codebase", "cite", "ping"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -535,7 +550,7 @@ class HtmlText(html.parser.HTMLParser):
                 self.errors.append(f"line {n}: html event attribute {k}= runs script; remove it")
             if v and not v.lower().startswith("data:"):
                 self.hidden.append(v)
-            if active(v):
+            if k in self.URL_ATTRS and active(v):
                 self.errors.append(f"line {n}: {k}= holds active content ({v.strip()[:20]}…); remove it")
         if tag == "meta" and a.get("http-equiv", "").lower() == "refresh":
             self.errors.append(f"line {n}: html meta refresh redirects or reloads the page; remove it")
@@ -677,7 +692,7 @@ def general_checks(lines, headings, links, base, root, is_html):
     nums = heading_numbers(headings)
     refs = 0
     for n, line in lines:
-        text = unicodedata.normalize("NFKC", html.unescape(line))
+        text = unicodedata.normalize("NFKC", line if is_html else html.unescape(line))
         code = [c.span() for c in re.finditer(r"`[^`]*`", text)]
         for rx in SECTION_REFS:
             for m in rx.finditer(text):
@@ -686,7 +701,7 @@ def general_checks(lines, headings, links, base, root, is_html):
                 refs += 1
                 if ELSEWHERE.search(text[max(0, m.start() - 30):m.start()]):
                     continue
-                after = text[m.end():m.end() + 30]
+                after = re.split(r"[.;。；!?！？](?:\s|$)", text[m.end():m.end() + 30])[0]
                 if AFTER_REF.match(after) and ELSEWHERE.search(after):
                     continue
                 for num in re.findall(r"\d+(?:\.\d+)*", m.group(1)) or [m.group(1)]:

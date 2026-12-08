@@ -7,7 +7,7 @@
 
 ## Decision
 
-skill 使用中得到的指正以一份參考用 skill 記成筆記，收尾時交給修訂 skill 的一方，新版落地後在能比較新舊版時回饋，形成改良迴圈。factory 與 manager 引用它；它可自動調用。
+skill 使用中得到的指正以一份參考用 skill 記成筆記，收尾時交給修訂 skill 的一方，新版完成後在能比較新舊版時回饋，形成改良迴圈。factory 與 manager 引用它；它可自動調用。
 
 ## How to apply
 

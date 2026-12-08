@@ -7,9 +7,9 @@
 
 ## 1. 摘要
 
-`skill-feedback-notes` 是 skill 使用後改良的回饋迴圈：工作中使用者對 skill 的指正記成筆記，收尾時交給修訂 skill 的一方，新版落地後在能比較新舊版時記錄差異。適用於 factory、manager、helper 的工作，以及經 orchestrator 授權的 worker。
+`skill-feedback-notes` 是 skill 使用後改良的回饋迴圈：工作中使用者對 skill 的指正記成筆記，收尾時交給修訂 skill 的一方，新版完成後在能比較新舊版時記錄差異。適用於 factory、manager、helper 的工作，以及經 orchestrator 授權的 worker。
 
-流程：工作涉及改 skill、製作 skill 或追蹤 skill 品質時開始記 → 收尾必須處理筆記，預設寫 `handoff-skill-<topic>.md` 並告訴使用者路徑 → 使用者帶到 skill repo 的 manager，由其存入 `inputs/` 走非產品路線並做抽象化 → 新版落地後選用驗證，結果再記成筆記。
+流程：工作涉及改 skill、製作 skill 或追蹤 skill 品質時開始記 → 收尾必須處理筆記，預設寫 `handoff-skill-<topic>.md` 並告訴使用者路徑 → 使用者帶到 skill repo 的 manager，由其存入 `inputs/` 走非產品路線並做抽象化 → 新版完成後選用驗證，結果再記成筆記。
 
 ## 2. 元素
 

@@ -10,7 +10,13 @@ This folder is the `<round>` delivery for the incident on `<date>`; read `00` fi
 
 - Sources: `<evidence list, with hashes>`
 - Reading order: `<files>`
-- Times: local time `<zone>`; original timestamps kept in parentheses. Lines: `file:line`, counted by LF.
+- Times: local time `<zone>`; original timestamps kept in parentheses. Lines: `file:line`, counted by LF only (a lone CR does not start a line).
+- Source short names:
+
+| Short name | Host | Log kind | Time zone |
+| --- | --- | --- | --- |
+| `<name>` | `<host>` | `<log kind>` | `<zone>` |
+
 - Environment premises: `<premises>`
 - Background: `<from the second round on: the facts from earlier rounds this delivery depends on, in 3–5 plain sentences>`
 - Verdicts: Proven, the log shows it; Proven (request), the request is logged but not its result; Inferred, several clues point to it; No evidence, the logs cannot decide it; Needs confirmation, someone named must check.
@@ -21,9 +27,13 @@ This folder is the `<round>` delivery for the incident on `<date>`; read `00` fi
 
 ## 00-urgent-notice.md
 
-One page of proven facts and immediate actions; details are in `01`.
+What happened and what to do now, in one page; details are in `01`.
 
-- Proven: `<fact>` (confidence `<n>`)
+- What happened: `<answer>` (`<verdict>`, confidence `<n>`)
+- When: damage from `<time>` to `<time>`, peak `<time>`; still going on: `<yes / no / cannot tell>`
+- Affected and taken: `<answer>`
+- Host and file integrity: `<verdict>`, confidence `<n>`; logs checked `<short names>`, covering `<period>`
+- Can it still be exploited: `<answer>`
 - Do now:
   1. P0 `<action>`
 - Operations must confirm: `<item, who>`
@@ -35,6 +45,26 @@ Answers to the investigation questions; victims, timeline, and indicators are in
 ### Impact
 
 `<How serious, which data was taken, which operations succeeded; in plain words: who did what, to what, with what result.>`
+
+| Impact | First | Last | Peak | Still going on |
+| --- | --- | --- | --- | --- |
+| `<impact>` | `<time>` | `<time>` | `<time>` | `<yes / no / cannot tell>` |
+
+The attack's activity ran from `<time>` to `<time>`.
+
+- Host and file integrity: `<verdict>`, confidence `<n>`; logs checked `<short names>`, covering `<period>`.
+
+### Signals
+
+| Time | Inference | Source | Result | Verdict and confidence | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `<local time>` | `<what it means>` | `<short name>` | `<succeeded / failed>` | `<verdict (n)>` | `<file:line>` |
+
+Confirmed absent in the logs:
+
+| What was checked | Source | Period covered | Verdict and confidence |
+| --- | --- | --- | --- |
+| `<activity looked for>` | `<short name>` | `<period>` | `<No evidence (n)>` |
 
 ### Question `<n>`: `<question>`
 
@@ -57,7 +87,9 @@ Targets affected, by victim level.
 
 From first reconnaissance to last activity.
 
-- `<local time>` (`<original>`) `<what happened>` — `<file:line>`
+| Time | Event | Result |
+| --- | --- | --- |
+| `<local time>` (`<original>`) | `<what happened>`; `<file:line>` | `<succeeded / failed>` |
 
 ## 04-iocs.md
 

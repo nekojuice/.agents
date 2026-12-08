@@ -26,6 +26,8 @@ Confirm with the user and write them as section 0 of the plan:
 - Whether environments are isolated and whether they may reuse the same addresses. If they may, an address in one environment does not identify the same host in another.
 - Whether each environment is internet-facing, and whether the attack may have hit several environments.
 - Facts that can rule a hypothesis out directly: authorized scan or test schedules, and normal working hours.
+- Who may run tests in each environment, and when. Production usually has no internal testing, so traffic there is rarely a colleague's test.
+- The usual service regions of the system's customers, given by the user. The agent never assumes them.
 - Environment facts the user states (permissions, reachability) are premises, not open questions.
 
 ### 1.3 Question list
@@ -149,6 +151,15 @@ Take every attacker request that matched an upstream 200 (§3.3) and count "meth
 
 - Find which layer overwrites the forwarded-for header and which passes it on. Taking the first value can be forged by the client.
 - When every client address is a proxy, the real source can only come from the proxy or WAF logs.
+- Before relying on an address, confirm how the system obtains it: some systems prefer a forwarded header the client can fill in, and a load balancer or CDN can leave only internal addresses in the log. That decides how far the address can be trusted.
+
+An address has three uses:
+
+1. Chaining the requests of one address over a short time into one sequence of actions. Keep the window short: mobile networks and dynamic addresses pass one address to other people over longer periods. When a session, account, or token is available, chain by that instead.
+2. A context signal. An address in the usual service regions only makes a judgment of normal behavior more credible. A foreign, VPN, or data-center address only means it is worth a second look; it is not suspicious by itself.
+3. Once behavior is judged suspicious, the address goes on the list of suspicious sources, with a recommendation to block it.
+
+An address cannot show that two events come from the same person: attackers switch addresses through relays. A foreign address cannot show that an action is illegitimate: customers may be abroad or use a VPN. Blocking single suspicious addresses is short-term containment; reports never recommend blocking a whole country or region.
 
 ### 3.10 Code evidence
 
@@ -171,6 +182,47 @@ Take every attacker request that matched an upstream 200 (§3.3) and count "meth
 
 - Before concluding that a response leaked a secret, compare it with the same endpoint's responses in normal traffic. A value every normal response also carries is likely a fixed message.
 - The worker stops there and marks a suspected secret Needs confirmation. The orchestrator, at spot-check, reads the deployed code (§3.10) to confirm where the value comes from.
+
+### 3.14 Meaning of actions
+
+- Rebuild the sequence of actions first, then compare it with the normal business flow.
+- Behavior decides whether actions are suspicious; the address context only adjusts the confidence.
+- Examples of suspicious meaning: operating on data that does not belong to the logged-in identity, enumerating other people's numbers, fake or test values in production, attack strings in requests, skipped steps of a flow, calls to internal or administrative endpoints, unusual frequency or hours.
+
+| Behavior | Address context | Judgment |
+| --- | --- | --- |
+| Normal | Foreign or VPN | Not suspicious; note it only |
+| Abnormal | Usual region | Still suspicious; the region does not lower it |
+| Abnormal | Foreign or data center | Suspicious; confidence slightly higher |
+
+### 3.15 Same actor
+
+Whether two events come from the same person is judged only from traces of behavior, with a confidence score.
+
+| Strength | Trace | Why |
+| --- | --- | --- |
+| Strong | Uses information only the earlier event could have obtained, such as an account, number, or token taken then | Outsiders do not know these values |
+| Strong | Reuses the same hand-typed fake values or unusual strings | Made up by the person; coincidence is unlikely |
+| Medium | Repeats the same rare path, the same parameter order, or the same typos | A personal habit, but it can be imitated |
+| Medium | Continues earlier progress, such as resuming where the last attempt stopped | Must be read together with the timing |
+| Weak | The same public tool signature, such as a scanner's default payload or a common user agent | Anyone using the same tool leaves it |
+
+The report has one row per pair of events: shared traces, strength, confidence, and verdict. The verdict is at most Inferred. Only the table above is fixed; everything else is the analyst's judgment, with no added scoring rows or columns.
+
+### 3.16 Scans from an unknown source
+
+- "Vulnerability scan" implies authorization. Without a record of authorization, write "automated scanning attack or probing against production".
+- A scan carrying attack strings is suspicious by the meaning of its actions (§3.14).
+- Whether it was authorized is a separate item, Needs confirmation, naming who can confirm, such as the unit that manages scanning vendors.
+- Using the same tool as a known authorized scan proves only the tool. Authorization is proven only by records: the scan schedule, or the source list a vendor provides.
+
+### 3.17 Locating addresses
+
+- By default, never call an external lookup service. Produce a list of addresses to look up and give it to a person.
+- Look up addresses yourself only with a service the user names and authorizes.
+- Results the user provides are premises.
+- Record who looked an address up, with which service, and on which day. Keep only the country or region, because location databases are imprecise.
+- Send only addresses already judged suspicious, never ordinary customers' addresses.
 
 ## 4. Victim levels
 
@@ -202,3 +254,5 @@ Agree in advance how logs containing secrets or personal data are transferred an
 ## 6. Delivery
 
 Each round's delivery is handed over when the round ends, so each round is a new version folder per `deliverables-guide`; earlier folders are never changed. Corrections to an earlier delivery go into the new delivery's difference section in its `README.md`, not into the old folder. The folder layout is in `references/report.md`.
+
+A correction found after handover that raises urgency, for example a sign that the attack may still be going on, goes out at once as a one-page supplementary notice. It is a new version folder of its own and does not wait for the next round.

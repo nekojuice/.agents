@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+Template notes: delete this comment before handover.
+Short version (html), following references/report.md §4.
+- Write "Not affected" only for No evidence when the logs fully cover the period; otherwise
+  "Cannot tell". Tag colors follow the Affected? column, never the verdict: set each tag's class
+  to affected, not-affected, or cannot-tell to match its text. For "Can it still be exploited",
+  Affected means it still can.
+- Replace every [[...]] placeholder; delete the sections the mode does not use (risk mode keeps
+  the header, At a glance, Actions, and Where the evidence is; its status cards show open items
+  per severity and P0).
+- No script, no external files. Images are embedded as data URIs: <img src="data:image/png;base64,...">.
+- No file:line, no raw logs, no aliases. Personal data is masked by references/report.md §1.5;
+  secret values never appear; IP addresses are written in full.
+- Before handover: python -I <skill>/scripts/report_check.py <file.html> --dump-text <out>, with <out>
+  outside the delivery folder, and run the pre-handover check on both parts of <out>.
+-->
+<html lang="[[language code]]">
+<head>
+<meta charset="utf-8">
+<title>[[incident or system]] — short report</title>
+<style>
+  :root { --red: #b42318; --red-bg: #fef3f2; --yellow: #b54708; --yellow-bg: #fffaeb;
+          --green: #067647; --green-bg: #ecfdf3; --grey: #475467; --line: #d0d5dd; }
+  body { font-family: "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #101828;
+         max-width: 960px; margin: 24px auto; padding: 0 16px; line-height: 1.6; }
+  .confidential { border: 2px solid var(--red); color: var(--red); font-weight: 700; padding: 6px 12px; }
+  .meta { color: var(--grey); font-size: 0.9em; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+  .card { border-radius: 8px; padding: 12px; }
+  .card .n { font-size: 1.8em; font-weight: 700; }
+  .card.red { background: var(--red-bg); color: var(--red); }
+  .card.yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .card.green { background: var(--green-bg); color: var(--green); }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f2f4f7; }
+  .tag { display: inline-block; border-radius: 4px; padding: 0 6px; font-size: 0.85em; font-weight: 600; }
+  /* Tag colors follow the Affected? column, never the verdict. */
+  .tag.affected { background: var(--red-bg); color: var(--red); }
+  .tag.not-affected { background: var(--green-bg); color: var(--green); }
+  .tag.cannot-tell { background: #f2f4f7; color: var(--grey); }
+  figure { margin: 12px 0; }
+  figure img { max-width: 100%; border: 1px solid var(--line); }
+  figcaption { color: var(--grey); font-size: 0.9em; }
+  @page { size: A4; margin: 15mm; }
+  @media print { body { margin: 0; max-width: none; } section { break-inside: avoid; }
+                 .cards { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+
+<p class="confidential">[[Confidential: not to be passed on beyond the named recipients.]]</p>
+<h1>[[incident or system]] — short report</h1>
+<p class="meta">Report date [[YYYY-MM-DD]], version v[[N]]. Data queried at [[time]]. Based on [[evidence]]; compared with [[baseline]].</p>
+<p>[[What this file covers and how it relates to the detailed version, in one sentence.]]</p>
+
+<section>
+<h2>At a glance</h2>
+<div class="cards">
+  <div class="card red"><div class="n">[[n]]</div>Affected records ([[exact / upper bound / estimate]])</div>
+  <div class="card red"><div class="n">[[n]]</div>People</div>
+  <div class="card yellow"><div class="n">[[n]]</div>Data changed</div>
+  <div class="card green"><div class="n">[[n of m]]</div>Actions done</div>
+</div>
+<p>[[One paragraph of conclusion: what happened, when, how serious, and what must happen now.]]</p>
+<table>
+  <tr><th>Question</th><th>Affected?</th><th>Verdict (confidence)</th><th>In one sentence</th></tr>
+  <tr><td>What happened</td><td><span class="tag [[affected / not-affected / cannot-tell]]">[[Affected / Not affected / Cannot tell]]</span></td><td>[[verdict (confidence)]]</td><td>[[answer]]</td></tr>
+  <tr><td>When</td><td>—</td><td>[[verdict (confidence)]]</td><td>Damage from [[time]] to [[time]], peak [[time]]; still going on: [[yes / no / cannot tell]]</td></tr>
+  <tr><td>How many affected, what was taken</td><td><span class="tag [[affected / not-affected / cannot-tell]]">[[Affected / Not affected / Cannot tell]]</span></td><td>[[verdict (confidence)]]</td><td>[[answer]]</td></tr>
+  <tr><td>Host or system compromised</td><td><span class="tag [[affected / not-affected / cannot-tell]]">[[Affected / Not affected / Cannot tell]]</span></td><td>[[verdict (confidence)]]</td><td>[[answer, with the logs checked and the period they cover]]</td></tr>
+  <tr><td>Can it still be exploited</td><td><span class="tag [[affected / not-affected / cannot-tell]]">[[Affected / Not affected / Cannot tell]]</span></td><td>[[verdict (confidence)]]</td><td>[[answer]]</td></tr>
+  <tr><td>Who must do what</td><td>—</td><td>—</td><td>[[answer]]</td></tr>
+</table>
+<h3>Do now</h3>
+<ol><li>[[action]] — [[who]]</li></ol>
+</section>
+
+<section>
+<h2>Impact by data source</h2>
+<table>
+  <tr><th>Data source</th><th>Records</th><th>Cases</th><th>People</th><th>Count is</th></tr>
+  <tr><td>[[source]]</td><td>[[n]]</td><td>[[n]]</td><td>[[n]]</td><td>[[exact / upper bound / estimate]]</td></tr>
+</table>
+<h3>Data read</h3>
+<table>
+  <tr><th>What</th><th>How much</th><th>When</th><th>Verdict (confidence)</th></tr>
+  <tr><td>[[kind of data]]</td><td>[[n]]</td><td>[[period]]</td><td>[[...]]</td></tr>
+</table>
+<h3>Data changed</h3>
+<table>
+  <tr><th>What</th><th>How much</th><th>When</th><th>Restored</th><th>Verdict (confidence)</th></tr>
+  <tr><td>[[kind of data]]</td><td>[[n]]</td><td>[[period]]</td><td>[[yes / no / unknown]]</td><td>[[...]]</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Actions</h2>
+<table>
+  <tr><th>Action</th><th>Status</th><th>Urgency</th><th>Who</th></tr>
+  <tr><td>[[action]]</td><td>[[done / in progress / to do]]</td><td>[[P0–P3]]</td><td>[[team]]</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Attack path</h2>
+<figure>
+  <img src="data:image/png;base64,[[embedded diagram]]" alt="[[what the diagram shows]]">
+  <figcaption>[[caption]]</figcaption>
+</figure>
+<table>
+  <tr><th>Entry point</th><th>What it allowed</th><th>Closed</th></tr>
+  <tr><td>[[entry, in plain words]]</td><td>[[...]]</td><td>[[yes / no / unknown]]</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Timeline summary</h2>
+<table>
+  <tr><th>Time</th><th>Event</th><th>Result</th></tr>
+  <tr><td>[[local time]]</td><td>[[what happened]]</td><td>[[succeeded / failed]]</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Evidence images</h2>
+<figure>
+  <img src="data:image/png;base64,[[embedded image]]" alt="[[what the image shows]]">
+  <figcaption>[[what it shows and why it matters]]</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>Where the evidence is</h2>
+<table>
+  <tr><th>Question</th><th>Section of the detailed version</th></tr>
+  <tr><td>[[question]]</td><td>[[file and section, or "left out on purpose: reason"]]</td></tr>
+</table>
+</section>
+
+</body>
+</html>

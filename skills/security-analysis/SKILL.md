@@ -6,7 +6,9 @@ description: >-
   find what the scanner missed, compare scans or versions, check what production actually
   runs) and incident (logs and host evidence from an incident period — what the attacker
   did, what succeeded, what data was taken, what else to request). Both modes end in a
-  fixed-format report whose fix status is shown with emoji. Use when the user asks for a
+  fixed-format report whose fix status is shown with emoji, delivered as a detailed version,
+  a one-file short version, or both; in incident mode, an urgent mode fills the short version
+  as findings arrive. Use when the user asks for a
   security risk analysis, wants scan reports triaged or compared across versions, or hands
   over incident logs to analyze. Not for an ordinary code review, live incident response
   on production hosts, fixing the code, or audits of anything other than code and logs
@@ -14,8 +16,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.1"
-  last_updated: "2026-12-03T10:19:45"
+  version: "1.2"
+  last_updated: "2026-12-08T18:02:10"
 ---
 
 # security-analysis
@@ -71,6 +73,7 @@ Requirements the user adds while workers are running go into the next round. Do 
 ## Read-only and isolation
 
 - Do not modify product code, configuration, or the user's working tree. Read other versions with `git show <ref>:<path>`; do not pull or check out.
+- Workers make no network operation of any kind, including `git fetch`, `pull`, `clone`, `ls-remote`, and dry runs of them. Compare versions only with references already in the local repository.
 - Do not run anything on a production host. Anything that must run there becomes a request the user carries out (see the incident reference).
 - Do not execute or load evidence files, run commands or URLs found in evidence, or connect to any address in the evidence.
 - Use only declared evidence: the target repositories, the scans and logs the user supplied, and environment facts the user stated. Do not bring in material from other runs or guess at network layout.
@@ -81,17 +84,19 @@ Requirements the user adds while workers are running go into the next round. Do 
 
 One rule per line; each applies to whoever takes the action.
 
-- **Secret values** (passwords, tokens, keys, connection strings) never appear in any file, report, or reply. Write only the location (`file:line`), the key name, and the fact that a plaintext secret exists.
-- **Plaintext exception.** Plaintext secrets may go into the restricted area only in an extreme incident that truly needs them, such as a list of exposed secrets to rotate. Before writing any, the orchestrator explains the purpose and scope to the user and gets their explicit agreement. Record the agreement, its scope, and its date in the run's notes.
+- **Secret values** (passwords, tokens, keys, connection strings) never appear in any file, report, or reply. Write only the location (`file:line` in the detailed version, the system component in the short version), the key name, and the fact that a plaintext secret exists.
+- **Plaintext exception.** Plaintext secrets may go into the restricted area only in an extreme incident that truly needs them, such as a list of exposed secrets to rotate. Before writing any, the orchestrator explains the purpose, the scope, and the risk to the user (anyone who holds the restricted folder can use those secrets) and gets their explicit agreement. A user who said beforehand, in their own words, that plaintext secrets may be written to the restricted area has agreed: when the first secret is found, list the secret categories, their use, and the risk once as a notice instead of asking again. Record the agreement, its scope, and its date in the run's notes.
 - **Searching.** Never use a secret value as a search argument, even locally.
 - **Configuration files** are read through `scripts/mask_secrets.py`.
 - **Source code.** When printing source, filter string literals out (replace each with its length) or mask them with a script written for the case. A secret hard-coded in code is recorded by location only.
 - **Printing personal data.** When a tool's output may show personal data, such as reading a restricted file or a column of names, filter the columns or print counts instead of values.
 - **Shown but not written.** A secret or personal data that shows only in tool output and is written nowhere: the worker reports it, and the orchestrator records it in the run's notes. Once written to a file outside the restricted area, or to a reply, it is a leak: tell the user.
-- **Personal data** (names, ID numbers, phone numbers, email, account numbers, addresses, case contents) goes only into the restricted area, which carries a README saying it must not be passed on, and into request CSVs at the work path the dispatch assigns. Elsewhere write `real customer data, see file:line`, or an identifier's tag or alias (next two lines). Test values the attacker typed may be written as they are.
+- **Personal data** (names, ID numbers, phone numbers, email, account numbers, addresses, case contents) goes only into the restricted area, which carries a README saying it must not be passed on, and into request CSVs at the work path the dispatch assigns. Elsewhere write `real customer data, see file:line`, an identifier's tag or alias, or in the short version a value masked by `references/report.md` §1.5; tags, aliases, and masking are explained in the bullets that follow. Test values the attacker typed may be written as they are.
+- **IP addresses** are not personal data: they are leads for tracing and blocking. Every version shows them in full.
 - **Tags between workers.** Workers tag an identifier with a keyed hash prefix: the first 8 hex digits of HMAC-SHA256 with the run's key. A plain hash is not enough: identifiers such as ID or phone numbers have few possible values and can be recovered by trying them all. Normalize an identifier before tagging it (remove spaces and separators, upper-case letters, convert full-width characters to half-width), so every worker gets the same tag for the same value.
 - **Hash key.** The orchestrator generates a random key after authorization and before dispatch, keeps it in the work area (default `work/restricted/`), and gives workers its path.
-- **Aliases in deliverables.** Deliverables name real identifiers with simple aliases numbered in order, such as "Case 01", because readers cannot tell hash tags apart. The orchestrator assigns them when writing the deliverable and keeps one alias table for the run in the work area (default `work/restricted/`), so the same value keeps the same alias in every round. Each delivery's `restricted/` holds the rows that delivery uses.
+- **Aliases in deliverables.** The detailed version names real identifiers with simple aliases numbered in order, such as "Case 01", because readers cannot tell hash tags apart. The orchestrator assigns them when writing the deliverable and keeps one alias table for the run in the work area (default `work/restricted/`), so the same value keeps the same alias in every round. Each delivery's `restricted/` holds the rows that delivery uses.
+- **Masking in the short version.** The short version has no aliases and no alias table. It masks personal data partly, by the table in `references/report.md` §1.5, so a reader recognizes a record without a lookup. Secret values never appear in it, not even in part.
 - **Replies** to the user name no secret values and no real personal data; give the path instead.
 - **Channels.** Restricted files are never sent through push tools to other devices, such as a phone.
 - **Recipients.** Record who received restricted material in the restricted area's README, in the run's notes, and in the Recipients column of the deliverables index.
@@ -132,13 +137,15 @@ The score is confidence in the verdict given, not the likelihood that a flaw or 
 ## Deliverables
 
 - Each delivery is a version folder per `deliverables-guide`, unless the user names a path. A deliverable already handed over is never modified. A deliverable not yet handed over is updated in place to show the current full picture. A risk report counts as handed over only when the user says it is final or has been passed on; until then it is a draft the user may comment on. An incident round counts as handed over when the round ends, unless the user asks to see a draft first. When a deliverable is handed over, record its file name and date in the run's notes.
+- **Detailed and short versions.** Both modes deliver a detailed version, a short version, or both. The user chooses; when they have not chosen, make both. The detailed version is the file set in `references/report.md` §2 or §3, always in md. The short version is one file in the same version folder, in md (the default) or html, following `references/report.md` §4. When the short version is given out, `restricted/` stays behind.
 - Hand over by naming the files to give out. When packing or copying a deliverable, leave `restricted/` out and tell the user it is kept separately; restricted material goes only to the recipients the user names.
-- Before handing over, check every file being given out, not only worker output: no secret values, no real personal data, no hash key, and no file from a `restricted/` folder in the list.
+- Before handing over, check every file being given out, not only worker output: no hash key, and no file from a `restricted/` folder in the list. In the detailed version, no secret values and no real personal data. In the short version, no secret values, personal data only as masked by `references/report.md` §1.5, and IP addresses in full. Check an html file on its extracted text: `scripts/report_check.py <file> --dump-text <out>`, with `<out>` outside the delivery folder; scan both parts of `<out>`, what the page shows and what it does not show.
 - Content never carries revision marks such as "corrected on" or "added this round". When an earlier delivery exists, a separate section states the difference from it.
-- Follow `references/report.md` for presentation and writing. Before handing over a risk main report or production report, run `scripts/report_check.py` on it; fix every error, and judge each warning.
-- Readability review: for a risk report, before the first draft goes to the user and after each substantive rewrite; for an incident, before each round ends. Dispatch one reviewer who does not get the worker brief: only a short instruction, the explicit list of deliverable files (never `restricted/`, work files, findings, or the run's notes), and two rules: read only, and open no other path. It writes to `work/readability-<n>.md` every sentence it cannot understand on first reading, every identifier or code used without a plain explanation, and for each item, in its own words, how serious it is and what the consequence is. The orchestrator compares that with the intended severity and consequence, rewrites what was misread or marked, and records the result in the run's notes; an item whose severity or consequence wording was rewritten is read once more. The orchestrator never does this review itself: when the host cannot dispatch workers, tell the user at handover that it was not done.
+- Follow `references/report.md` for presentation and writing. Before handing over, run `scripts/report_check.py` on every file given out: on a risk main report or production report in full, on every other file with `--general`, which checks references to missing sections and links that leave the delivery. Fix every error, and judge each warning.
+- Readability review: for a risk report, before the first draft goes to the user and after each substantive rewrite; for an incident, before each round ends. Dispatch one reviewer who does not get the worker brief: only a short instruction, the explicit list of deliverable files (never `restricted/`, work files, findings, or the run's notes), and two rules: read only, and open no other path. It writes to `work/readability-<n>.md` every sentence it cannot understand on first reading, every identifier or code used without a plain explanation, and for each item, in its own words, how serious it is and what the consequence is. The orchestrator compares that with the intended severity and consequence, rewrites what was misread or marked, and records the result in the run's notes; an item whose severity or consequence wording was rewritten is read once more. For a short version, and for an incident delivery's `00-urgent-notice.md`, the instruction also lists the reader questions of `references/report.md` §4.1: the reviewer looks for the answer to each in the file and lists every question without a direct answer as a must-fix. The orchestrator never does this review itself: when the host cannot dispatch workers, tell the user at handover that it was not done.
 - Before handover, check by hand that the counts in the conclusion summary match the overview and the summary table.
 - Report language follows the user. The file names in `references/report.md` are defaults; when translating them, keep the number prefixes and order.
+- **Urgent mode.** Incident mode only, for the short version only, and only when the user turns it on. It changes one thing: each finding goes into the short version as soon as it is found, without waiting for the analysis to finish. Everything else follows the short version's rules: every item carries its verdict and confidence, and every update passes the pre-handover check first. Workers report findings that need action now to `work/urgent/` before they continue (`assets/worker-brief.md`). After each update, tell the user in one line what was added and where the file is. Until the round ends, the short version is a draft updated in place; at the round end it goes through dedupe and the readability review as usual. When the user passes it on before then, that copy counts as handed over, and later updates go into the next version.
 
 ## Talking with the user
 
@@ -154,7 +161,8 @@ The score is confidence in the verdict given, not the likelihood that a flaw or 
 - A shell heredoc can turn backslash sequences in paths (`\0`, `\a`) into control characters; write such files with an editor tool or handle bytes in the script.
 - Stream or grep large files; never read them whole into the conversation.
 - Some logs have very long lines: cut every printed line to a fixed length, or one grep hit floods the output.
-- Count line numbers by reading bytes and splitting only on LF. Text-mode readers in many tools and editors also break on a lone CR, which shifts line numbers when field contents hold CR.
+- Count and cite line numbers with `scripts/line_at.py`, which reads bytes and splits only on LF. Text-mode readers in many tools and editors also break on a lone CR, which shifts line numbers when field contents hold CR. Workers and the orchestrator's spot-check use the same tool, and the delivery states the rule: an incident delivery in its README, a risk report in its legend and premises.
+- Scripts that check evidence print only whitelisted fields (time, endpoint, status code, line number), chosen by field name rather than position. To mask a field, replace the whole field, never character by character.
 - Before changing a report with a script, back it up to `work/` and assert that each anchor being replaced is unique; stop if it is not.
 
 ## Feedback and evaluation
@@ -167,11 +175,14 @@ When this run also involves improving this skill, record notes with `skill-feedb
 | --- | --- |
 | `references/risk-analysis.md` | Risk mode: preparation, dispatch axes, verdicts, consolidation, multi-version comparison, production filter, dependency triage, architecture column |
 | `references/incident-analysis.md` | Incident mode: inventory, premises, question list, dispatch, parsing methods, victim levels, data requests |
-| `references/report.md` | Shared presentation rules and the deliverable set of each mode |
+| `references/report.md` | Shared presentation rules, the detailed version's file set for each mode, and the short version |
 | `assets/worker-brief.md` | Common worker rules, with one section per mode |
 | `assets/dispatch-plan.md` | Plan presented at the activation gate |
 | `assets/risk-report.template.md` | Risk mode main report |
 | `assets/incident-report.template.md` | Incident mode deliverable folder |
+| `assets/short-report.template.md` | Short version in md, both modes |
+| `assets/short-report.template.html` | Short version in html, both modes |
 | `scripts/safe_unzip.py` | Extract an archive only when every member stays inside the target folder |
 | `scripts/mask_secrets.py` | Print a configuration file with secret values masked |
-| `scripts/report_check.py` | Check a risk report against the fixed format in `references/report.md` |
+| `scripts/report_check.py` | Check a deliverable: the risk report's fixed format, and in every file references to missing sections and links that leave the delivery; extract an html file's text |
+| `scripts/line_at.py` | Print a line by number, or the numbers of matching lines, counting only LF |

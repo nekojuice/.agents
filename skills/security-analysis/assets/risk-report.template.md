@@ -42,6 +42,8 @@ An item's severity is the assessment before any fix; its status shows whether it
 
 Confidence (0–100) is how sure the verdict is: 90 or more means directly shown in the code; below 50 means only indirect signs.
 
+Locations are `file:line`, with lines counted by LF only (a lone CR does not start a line).
+
 | Version | Reference |
 | --- | --- |
 | Development | `<branch and commit>` |

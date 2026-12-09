@@ -1,9 +1,9 @@
 # pm-status-review 元素對照
 
 - 分支：pm
-- 對照版本：`skills/pm-status-review/SKILL.md` version 1.4，last_updated 2026-11-02T13:38:09
+- 對照版本：`skills/pm-status-review/SKILL.md` version 1.5，last_updated 2026-12-09T16:26:44
 - 讀過的檔案：`SKILL.md`、`agents/openai.yaml`、`references/reconciliation-checklist.md`、`references/evidence-ranking.md`、`references/status-transitions.md`；交叉引用核對（唯讀）：`orchestrator-pm` 的 `references/non-product-route.md` § 4、§ 6、§ 7
-- 狀態：已檢查，2026-11-02 移入 manager 正式文件
+- 狀態：已檢查，2026-12-09 依 1.5 更新
 
 ## 1. 摘要
 
@@ -38,7 +38,7 @@
 | E11 | 產物格式 | 盤點清單三類 | 期望狀態：章程與已接受決策、`_milestones.md`、目前里程碑成果與排除、進行中案件的成果與預期行為、已接受規格或其他權威文件。交付證據：既有 `.factory` run 狀態與產物、規格或變更狀態（專案有使用時）、repo 歷史與實作路徑與設定、測試、build、審查、驗證、部署或 E2E 證據、人的明確驗收、工廠 run 根目錄的 `handoff-manager-<topic>.md`（可能帶有 manager 內容過時或錯誤的訂正、進度、使用者在工廠確認的決定；以 `Source run:`、`Recipient:`、`Date:` 三行判斷來源與新舊）。完整性檢查：無證據指標的狀態、缺實作或驗證的完成項、期望狀態之外的實作、未反映在 PM 狀態的工廠 run、驗收後回歸、重複或過時或矛盾的案件、舊系統或參考系統缺口未處理、沒有任何 manager run 處理紀錄的交接檔、交接檔指出但尚未反映在正典的過時 manager 內容 | reconciliation-checklist |
 | E12 | 產物格式 | 輸出紀律 | 分開陳述檢視的來源、觀察、推論、信心、擬議狀態；不在潤飾過的摘要裡藏不確定性 | reconciliation-checklist § Output discipline |
 | E13 | 邊界條件 | 證據分級與信心 | 證據類別：human authority（決定 `completed-human` 與專案方向）、direct observation、corroborated inference、single-source inference、report or historical note（只能當調查輸入）、factory handoff files（內容屬單一來源推論或報告；其中有日期、有引述的使用者決定可當證據與人的權威候選，但設 `completed-human` 前要向使用者確認）。信心 high、medium、low 各有判準；人的權威高於 PM 評估，但之後的技術觀察仍可開關聯 bug 或風險，兩者並存 | evidence-ranking |
-| E14 | 邊界條件 | 允許的 PM 轉換 | inbox → investigating → answered 或 candidate；candidate → approved-for-factory（人明確建立）→ handed-off（自足的工廠 run 存在）→ in-delivery（工廠產物顯示交付活動）→ verifying（實作在、只剩驗證）→ completed-pm；completed-pm 可退回 investigating 或 verifying。非產品路線：candidate → in-delivery（PM 依使用者核可的異動決策開始修改受管對象）→ verifying（修改完成、等使用者審 git diff 或等效前後對照），跳過 approved-for-factory 與 handed-off | status-transitions § Allowed PM transitions |
+| E14 | 邊界條件 | 允許的 PM 轉換 | inbox → investigating → answered 或 candidate；candidate → approved-for-factory（人明確建立）→ handed-off（自足的工廠 run 存在）→ in-delivery（工廠產物顯示交付活動）→ verifying（實作在、只剩驗證）→ completed-pm；completed-pm 可退回 investigating 或 verifying。非產品路線：candidate → in-delivery（使用者看過需求對照，或在略過需求對照時給了清楚的要求，並指示修改後，PM 開始修改受管對象）→ verifying（修改完成，審查已通過或依規定略過），跳過 approved-for-factory 與 handed-off | status-transitions § Allowed PM transitions |
 | E15 | 邊界條件 | 人的轉換與不降級 | 只有人的明確陳述可以設為 `completed-human`；PM 不得默默降級，要開關聯案並問人是否重開 | status-transitions § Human transition |
 | E16 | 邊界條件 | 非進度轉換 | deferred、rejected、answered 要附理由與來源；刻意排除的工作不使用完成狀態 | status-transitions § Non-progress transitions |
 | E17 | 產物格式 | 輸出 | `PM_STATUS_REVIEW_V1`：scope（project、milestone、capability、case、factory-run）、reviewed_at、changes（item、from、to、confidence、evidence）、gaps、regressions、ambiguous、human_decisions_needed、manager_corrections（交接檔帶來的 library、backlog、章程訂正，或 none）、artifact、staging（上列 changes 與 manager_corrections 的草稿在 run 內的路徑，或 none） | § Output |
@@ -47,9 +47,12 @@
 ## 3. 其他
 
 - **啟動條件的寫法**：description 只寫「PM 模式已明確啟動」時使用；§ Contract 另允許「明確的 PM 狀態盤點請求」時執行，description 沒有反映這個條件。peer 通知與擬稿到 `staging/` 已寫進 description。
+- **問單一非產品 run 的進度（本輪刻意不改）**：description 的觸發仍涵蓋問完成度與缺漏；orchestrator-pm 1.12 的路由表規定問單一非產品路線 run 的進度時改給該 run 的進度總覽，這個例外只寫在 orchestrator-pm，本 skill 的 description 未改（manager run 2026-12-09-user-review-gate 第 2 輪審查判定路由表的例外已足夠）。
 - **轉換用詞**：`investigating -> candidate` 的條件寫「coherent product outcome」，而非產品路線的候選同樣從 candidate 開始。
 
 ## 4. 與前版差異
+
+- 1.5（2026-12-09）：拿掉使用者審 git diff 的說法（來源：manager run 2026-12-09-user-review-gate `requirements-comparison.md` E18；審查分類 `reviews/_triage.md` 第一輪 #3 與第 2 輪 #5、#6）。修改：E14 非產品路線兩個轉換的條件；`SKILL.md` 本文只改版本。§3：新增「問單一非產品 run 的進度」。新增、移除元素：無。
 
 對照前版對照（version 1.3，last_updated 2026-11-02T12:17:40）：
 

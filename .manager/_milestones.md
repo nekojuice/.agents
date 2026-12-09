@@ -1,6 +1,6 @@
 # Milestones and Progress Ledger
 
-Updated: 2026-12-08
+Updated: 2026-12-09
 
 > Durable progress ledger. Status glyphs project the canonical work-item stages (see state-model), not a second vocabulary. Change a status only on evidence, during status reconciliation.
 > ✅ done　🟡 in progress　⬜ not started　⚠️ transitional (usable stand-in, proper solution pending)
@@ -15,7 +15,7 @@ Updated: 2026-12-08
 | M4 | pm 與 factory 協調、自動化 | 實作 | ✅ | commit 481d881、576d71a；run 2026-11-02-pm-factory-coordination | 2026-11-02（使用者指示沖入後 commit） |
 | M5 | 非產品路線工作流程規範化 | 實作 | ✅ | commit f668f77、ce63c61；run 2026-11-02-non-product-route-workflow | 2026-11-02（使用者指示沖入後 commit） |
 | M6 | factory 插入 agent E2E review | 實作 | 🟡 | commit aecd92e、6bccacb、981f2af、d731431；run 2026-11-03-agent-e2e-review、2026-11-04-e2e-review-surfaces-recipes、2026-11-04-skill-feedback-round；commit 0210cc7、9ebb2e1 | 第一階段試用成功（2026-11-04），整體未驗收 |
-| M7 | 下一版 skill 進化：orchestrator-helper、factory 討論與收斂、成品設計檢查、非實作計畫路線、skill 回饋迴圈、工作評估、教學寫法回饋、資安分析、交付資料夾規範、出處與自決揭露、E2E 邊界、記錄與評估 | 實作 | 🟡 | commit 82af4c8、e8232a9、f46066e、cf064a2、06fa676、a95d5d8、38fdb23、0e0aeca、e5af7ee、e35bd20、0e177ec、ad88b87；run 2026-11-04-next-skill-evolution、2026-11-18-skill-expression-and-effort、2026-11-30-tutorial-gui-console-feedback、2026-12-02-security-risk-analysis-skill、2026-12-03-security-analysis-incident-feedback、2026-12-08-security-analysis-report-feedback、2026-12-08-provenance-and-self-decision、2026-12-08-e2e-boundaries、2026-12-08-recording-and-eval | 未 |
+| M7 | 下一版 skill 進化：orchestrator-helper、factory 討論與收斂、成品設計檢查、非實作計畫路線、skill 回饋迴圈、工作評估、教學寫法回饋、資安分析、交付資料夾規範、出處與自決揭露、E2E 邊界、記錄與評估、修改前的使用者關卡 | 實作 | 🟡 | commit 82af4c8、e8232a9、f46066e、cf064a2、06fa676、a95d5d8、38fdb23、0e0aeca、e5af7ee、e35bd20、0e177ec、ad88b87、80a2799；run 2026-11-04-next-skill-evolution、2026-11-18-skill-expression-and-effort、2026-11-30-tutorial-gui-console-feedback、2026-12-02-security-risk-analysis-skill、2026-12-03-security-analysis-incident-feedback、2026-12-08-security-analysis-report-feedback、2026-12-08-provenance-and-self-decision、2026-12-08-e2e-boundaries、2026-12-08-recording-and-eval、2026-12-09-user-review-gate | 未 |
 
 ## Feature progress
 
@@ -39,6 +39,7 @@ Updated: 2026-12-08
 | 出處與自決揭露 | ✅ | ✅ | ✅ | 🟡 | orchestrator-factory 1.18、orchestrator-pm 1.11、discuss-first 1.4、change-review-request 1.3 已 commit（ad88b87）並沖入，待試用 |
 | E2E 邊界 | ✅ | ✅ | ✅ | 🟡 | e2e-review 1.4、opsx-propose-guide 1.8、opsx-apply-guide 1.6 已 commit（ad88b87）並沖入，待試用 |
 | 記錄與評估 | ✅ | ✅ | ✅ | 🟡 | skill-feedback-notes 1.2、work-effort-eval 1.1 已 commit（ad88b87）並沖入，待試用 |
+| 修改前的使用者關卡 | ✅ | ✅ | ✅ | 🟡 | 需求對照為修改前的關卡，另訂進度總覽；orchestrator-pm 1.12、orchestrator-factory 1.19、orchestrator-helper 1.2、pm-intake-triage 1.2、pm-status-review 1.5 已 commit（80a2799）並沖入，待試用 |
 
 ## In progress
 
@@ -58,6 +59,7 @@ Updated: 2026-12-08
 | SK-PV | 實作 | M7 | verifying | run 2026-12-08-provenance-and-self-decision；`requirements-comparison.md`、`reviews/_triage.md`、`reviews/recheck-fix-round.md` |
 | SK-EB | 實作 | M7 | verifying | run 2026-12-08-e2e-boundaries；`requirements-comparison.md`、`reviews/_triage.md` |
 | SK-RE | 實作 | M7 | verifying | run 2026-12-08-recording-and-eval；`requirements-comparison.md`、`reviews/_triage.md` |
+| SK-RG | 實作 | M7 | verifying | run 2026-12-09-user-review-gate；`requirements-comparison.md`、`reviews/_triage.md` |
 
 ## Backlog / not started
 

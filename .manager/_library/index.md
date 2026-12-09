@@ -9,7 +9,7 @@
 
 | Title | Status | Scope | Summary | Path |
 | --- | --- | --- | --- | --- |
-| manager 可修改 skill | accepted | 本 repo | skill 修改不屬程式實作；依 Non-product route reference：需求對照（每列標出處、先篩能自行決定的題、使用者的設計只給最小機制）、異動決策與異動彙總表、使用者看過彙總表後修改、逐列自查、審查、diff 驗收、擬稿 | decisions/manager-edits-skills.md |
+| manager 可修改 skill | accepted | 本 repo | skill 修改不屬程式實作；依 Non-product route reference：需求對照（每列標出處、先篩能自行決定的題、使用者的設計只給最小機制）、異動決策、使用者看過定案的需求對照並指示後修改、逐列自查、review worker 審 diff、完成報告、擬稿 | decisions/manager-edits-skills.md |
 | 專案中立規則 | accepted | 全 repo | skill 本文與 manager 正式文件不得含外部專案內容；外部材料只存 `_runs/` | decisions/project-neutrality.md |
 | 資訊來源優先序 | accepted | 工廠與審查類 | 使用者 > manager 與主規格 > run 筆記 > change；工廠可唯讀 .manager | decisions/information-source-priority.md |
 | 跨對象交接檔命名 | accepted | 工廠與 PM | handoff-<recipient>-<topic>.md，manager 與 factory 之間一律放 factory run；收件方不改檔 | decisions/handoff-file-naming.md |
@@ -36,6 +36,7 @@
 | 無依據設計的出處揭露 | accepted | 工廠、討論、change 審查、PM 非產品路線 | agent 自行帶入的設計標出處；沒有使用者依據的分「告知、預設採用」與「需決定」；接手時查早期設計的依據；change 審查固定查沒揭露的無依據設計；採納建議前查證；修正輪做前後對照 | decisions/design-provenance-disclosure.md |
 | 使用者決定的記錄正本 | accepted | 工廠 | 使用者的決定以 run 檔與 manager 文件為正本，平台本地記憶只作輔助 | decisions/user-decision-records.md |
 | 正式環境腳本與使用者指定值 | accepted | opsx 兩份 guide 與工廠 | 會改正式環境的腳本放專案內、隨程式交付，請使用者執行前先說明用途；使用者指定值即該處全部內容，不保留其他預設並揭露 | decisions/production-scripts-and-user-values.md |
+| 需求對照與進度總覽 | accepted | manager、factory、helper 的非實作異動任務 | 修改前給使用者看需求對照（語意層面的 diff 預覽，標題固定「<主題>：需求與對照」），是修改前的關卡；git diff 由 review worker 審；進度總覽（標題固定「<主題>：進度總覽」）是管理層報告，只在使用者問狀態時給，不是依據也不是關卡；問內容給需求對照、問狀態給進度總覽；正本在 orchestrator-pm non-product-route § 9 | decisions/requirements-comparison-and-progress-summary.md |
 
 ## Skill element maps
 

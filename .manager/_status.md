@@ -1,10 +1,10 @@
 # Project Status
 
-Updated: 2026-12-08
+Updated: 2026-12-09
 
 ## Current milestone
 
-M7 進行中：下一版 skill 進化（run `2026-11-04-next-skill-evolution`）。新增 `orchestrator-helper` 1.0（SK-H），orchestrator-factory 1.13 加入討論與收斂（SK-DC），code-review 1.2 規格軸加入成品設計檢查（SK-CR）；2026-11-10 起 orchestrator-factory 1.14 與 change review 1.2 加入非實作計畫路線（SK-PR）；皆已修改、審查並沖入 manager，skill commit `82af4c8`、`e8232a9`，待試用。2026-11-11 起新增 `skill-feedback-notes` 1.0，orchestrator-factory 1.15、orchestrator-pm 1.7 引用（SK-FN），已修改、審查並沖入 manager，skill commit `f46066e`，待試用。2026-11-18 起新增 `work-effort-eval` 1.0，orchestrator-factory 1.16、orchestrator-pm 1.8 引用並新增跨 run 台帳（SK-EF，run `2026-11-18-skill-expression-and-effort`），已修改、審查並沖入 manager，skill commit `cf064a2`，待試用。2026-11-30 起依教學寫法回饋修改 doc-general-guide 1.3、doc-tutorial-guide 1.1、doc-user-guide 1.3，orchestrator-pm 1.9 需求對照可讀性（SK-TG，run `2026-11-30-tutorial-gui-console-feedback`），已修改、審查並沖入 manager，skill commit `06fa676`，待試用。2026-12-02 起依兩份交接新增 `security-analysis` 1.0（SK-SA，run `2026-12-02-security-risk-analysis-skill`），經四輪審查並沖入 manager，skill commit `a95d5d8`，待試用。2026-12-03 依首次實際使用回饋修訂為 1.1，並新增 `deliverables-guide` 1.0，orchestrator-factory 1.17、orchestrator-pm 1.10、orchestrator-helper 1.1、orchestrator-reverse-spec 1.2 引用（SK-SA、SK-DL，run `2026-12-03-security-analysis-incident-feedback`），已修改、審查並沖入 manager，skill commit `38fdb23`、`0e0aeca`，待試用。2026-12-08 依 skill 回饋盤點（run `2026-12-08-skill-feedback-triage`）分三批修改：出處與自決揭露（SK-PV，run `2026-12-08-provenance-and-self-decision`）、E2E 邊界（SK-EB，run `2026-12-08-e2e-boundaries`）、記錄與評估（SK-RE，run `2026-12-08-recording-and-eval`），涉及 orchestrator-factory 1.18、orchestrator-pm 1.11、discuss-first 1.4、change-review-request 1.3、e2e-review 1.4、opsx-propose-guide 1.8、opsx-apply-guide 1.6、skill-feedback-notes 1.2、work-effort-eval 1.1；經兩輪審查並沖入 manager，skill commit `ad88b87`，待試用。
+M7 進行中：下一版 skill 進化（run `2026-11-04-next-skill-evolution`）。新增 `orchestrator-helper` 1.0（SK-H），orchestrator-factory 1.13 加入討論與收斂（SK-DC），code-review 1.2 規格軸加入成品設計檢查（SK-CR）；2026-11-10 起 orchestrator-factory 1.14 與 change review 1.2 加入非實作計畫路線（SK-PR）；皆已修改、審查並沖入 manager，skill commit `82af4c8`、`e8232a9`，待試用。2026-11-11 起新增 `skill-feedback-notes` 1.0，orchestrator-factory 1.15、orchestrator-pm 1.7 引用（SK-FN），已修改、審查並沖入 manager，skill commit `f46066e`，待試用。2026-11-18 起新增 `work-effort-eval` 1.0，orchestrator-factory 1.16、orchestrator-pm 1.8 引用並新增跨 run 台帳（SK-EF，run `2026-11-18-skill-expression-and-effort`），已修改、審查並沖入 manager，skill commit `cf064a2`，待試用。2026-11-30 起依教學寫法回饋修改 doc-general-guide 1.3、doc-tutorial-guide 1.1、doc-user-guide 1.3，orchestrator-pm 1.9 需求對照可讀性（SK-TG，run `2026-11-30-tutorial-gui-console-feedback`），已修改、審查並沖入 manager，skill commit `06fa676`，待試用。2026-12-02 起依兩份交接新增 `security-analysis` 1.0（SK-SA，run `2026-12-02-security-risk-analysis-skill`），經四輪審查並沖入 manager，skill commit `a95d5d8`，待試用。2026-12-03 依首次實際使用回饋修訂為 1.1，並新增 `deliverables-guide` 1.0，orchestrator-factory 1.17、orchestrator-pm 1.10、orchestrator-helper 1.1、orchestrator-reverse-spec 1.2 引用（SK-SA、SK-DL，run `2026-12-03-security-analysis-incident-feedback`），已修改、審查並沖入 manager，skill commit `38fdb23`、`0e0aeca`，待試用。2026-12-08 依 skill 回饋盤點（run `2026-12-08-skill-feedback-triage`）分三批修改：出處與自決揭露（SK-PV，run `2026-12-08-provenance-and-self-decision`）、E2E 邊界（SK-EB，run `2026-12-08-e2e-boundaries`）、記錄與評估（SK-RE，run `2026-12-08-recording-and-eval`），涉及 orchestrator-factory 1.18、orchestrator-pm 1.11、discuss-first 1.4、change-review-request 1.3、e2e-review 1.4、opsx-propose-guide 1.8、opsx-apply-guide 1.6、skill-feedback-notes 1.2、work-effort-eval 1.1；經兩輪審查並沖入 manager，skill commit `ad88b87`，待試用。2026-12-09 更正非產品路線的使用者關卡（SK-RG，run `2026-12-09-user-review-gate`）：修改前由使用者看需求對照、git diff 改由修改後派的 review worker 審，另訂只在使用者問狀態時給的進度總覽，兩份文件 factory、helper 也可用；涉及 orchestrator-pm 1.12、orchestrator-factory 1.19、orchestrator-helper 1.2、pm-intake-triage 1.2、pm-status-review 1.5；經兩輪審查並沖入 manager，skill commit `80a2799`，待試用。
 
 M6 進行中：factory 插入 agent E2E review。2026-11-04 起第二輪實用回饋修正（run `2026-11-04-skill-feedback-round`）：e2e-review 1.3、orchestrator-factory 1.12、orchestrator-pm 1.6、pm-factory-handoff 1.5，並新增 `.factory/archive/` 收尾歸檔；已修改、審查（八輪）、沖入 manager 並 commit（`0210cc7`、`9ebb2e1`）。skill 已 commit（`aecd92e`、`6bccacb`），第一階段試用成功。e2e-review 1.2（API surface、測試資料、recipes）在 run `2026-11-04-e2e-review-surfaces-recipes` 修改並經兩輪審查修正，commit `981f2af`；factory 1.11 與 opsx guide 對齊 commit `d731431`。M4、M5 已完成並沖入 manager。
 
@@ -26,6 +26,7 @@ M6 進行中：factory 插入 agent E2E review。2026-11-04 起第二輪實用�
 | SK-PV | initiative | 出處與自決揭露（orchestrator-factory 1.18、orchestrator-pm 1.11、discuss-first 1.4、change-review-request 1.3） | verifying | medium | none | 已 commit（ad88b87）；下次 factory 收斂與 manager 非產品路線時試用 |
 | SK-EB | initiative | E2E 邊界（e2e-review 1.4、opsx-propose-guide 1.8、opsx-apply-guide 1.6、orchestrator-factory 1.18） | verifying | medium | none | 已 commit（ad88b87）；下次 agent E2E review 時試用 |
 | SK-RE | initiative | 記錄與評估（skill-feedback-notes 1.2、work-effort-eval 1.1、兩個 orchestrator 的引用句） | verifying | medium | none | 已 commit（ad88b87）；下次 run 收尾評估時試用 |
+| SK-RG | initiative | 修改前的使用者關卡改為需求對照、新增進度總覽（orchestrator-pm 1.12、orchestrator-factory 1.19、orchestrator-helper 1.2、pm-intake-triage 1.2、pm-status-review 1.5） | verifying | medium | none | 已 commit（80a2799）；下次非實作、有前後異動的任務時試用 |
 | SK-R2 | debt | 元素對照重拆時發現的殘留不一致 | inbox | medium | none | 下一輪修改 skill 時併入 |
 | SK-X2 | initiative | 從歷次工作紀錄抽取通用規則 | inbox | medium | none | 使用者決定何時開蒐集輪 |
 
@@ -35,7 +36,7 @@ M6 進行中：factory 插入 agent E2E review。2026-11-04 起第二輪實用�
 - 殘留不一致未修（SK-R2；正文在各元素對照 §3）。
 - agent E2E review 只完成第一階段試用，長期穩定度待觀察。
 - SK-E2 的 e2e-review 修改尚未在實際專案重跑驗證（冒煙測試在暫存專案）。
-- SK-H、SK-DC、SK-CR、SK-PR、SK-FN、SK-EF、SK-TG、SK-DL、SK-PV、SK-EB、SK-RE 尚未試用；SK-SA 1.0、1.1 各試用一次（事件模式），1.2 尚未試用。
+- SK-H、SK-DC、SK-CR、SK-PR、SK-FN、SK-EF、SK-TG、SK-DL、SK-PV、SK-EB、SK-RE、SK-RG 尚未試用；SK-SA 1.0、1.1 各試用一次（事件模式），1.2 尚未試用。
 - `change-log` 使用者要檔案時寫到工作目錄，與 `deliverables-guide` 的位置不同；未處理。
 - run `2026-12-02-security-risk-analysis-skill` 的 5 筆 skill 筆記：工作評估兩筆已在 SK-RE 處理；其餘三筆（安全相關腳本的審查配置、「好讀」拆成結構與行文、peer 回覆只存在紀錄檔）為觀察，再出現時再議。
 - need-ask-user-guide 可靠度未驗證，檢討延後（SK-NA）。
@@ -43,10 +44,11 @@ M6 進行中：factory 插入 agent E2E review。2026-11-04 起第二輪實用�
 
 ## Decisions needed
 
-- 章程草案是否定稿。
+- 無。
 
 ## Recently accepted
 
+- 2026-12-09 章程定稿：使用者確認 run `2026-12-09-user-review-gate` 的待套用草稿，章程拿掉草案標記；「先決策、後修改」與權限段改為修改前看需求對照、修改後由 review worker 審 diff。
 - 2026-11-04 第一階段 agent E2E 試用成功，commit `aecd92e`、`6bccacb`、`981f2af`、`d731431`：SK-E（持續試用）。
 - 2026-11-02 非產品路線規範化，commit `f668f77`、`ce63c61`：SK-R。
 - 2026-11-02 pm 與 factory 協調、自動化，commit `481d881`、`576d71a`：SK-C。

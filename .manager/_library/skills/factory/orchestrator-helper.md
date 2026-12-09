@@ -1,9 +1,9 @@
 # orchestrator-helper 元素對照
 
 - 分支：factory
-- 對照版本：`skills/orchestrator-helper/SKILL.md` version 1.1，last_updated 2026-12-03T08:47:50
-- 讀過的檔案：`skills/orchestrator-helper/SKILL.md`、`skills/orchestrator-helper/agents/openai.yaml`
-- 狀態：已檢查，2026-12-03 依 1.1 更新
+- 對照版本：`skills/orchestrator-helper/SKILL.md` version 1.2，last_updated 2026-12-09T16:26:44
+- 讀過的檔案：`skills/orchestrator-helper/SKILL.md`、`skills/orchestrator-helper/agents/openai.yaml`；`orchestrator-pm` `references/non-product-route.md` § 1、§ 2、§ 9 只核對被引用的節存在
+- 狀態：已檢查，2026-12-09 依 1.2 更新
 
 ## 1. 摘要
 
@@ -13,7 +13,7 @@
 
 契約是工作的核心，在工作開始時建立：使用者直接呼叫時由使用者指定範圍與用法，授權角色呼叫時由該角色指定；工作在契約內進行，契約沒涵蓋的事回到建立契約的一方。Helper 持有一份自己的簡單脈絡（預設是工作區根目錄的 `helper-context.md`，可依工作調整），記錄當下的契約；其他脈絡文件只在授權共用時使用。
 
-Helper 仍是指揮者：朝契約組織工作、在交出前判斷結果；可以自建工作區或寄宿在既有工作區；工作需要時派 worker，並與 manager 或 factory 溝通。
+Helper 仍是指揮者：朝契約組織工作、在交出前判斷結果；可以自建工作區或寄宿在既有工作區；工作需要時派 worker，並與 manager 或 factory 溝通。非實作、會改動既有對象的任務，先寫需求對照給使用者看，再做第一處修改。
 
 ## 2. 元素
 
@@ -36,15 +36,17 @@ Helper 仍是指揮者：朝契約組織工作、在交出前判斷結果；可�
 | E15 | 派工 | 派遣 worker | 工作需要時派 worker | How you work |
 | E16 | 溝通 | 與 manager、factory 溝通 | 依工作需要與 manager 或 factory 溝通 | How you work |
 | E17 | 產物格式 | 交付產物 | 工作產出要給使用者的檔案，且使用者與契約都沒給路徑時，依 `deliverables-guide` | How you work |
+| E18 | 人閘 | 需求對照 | 工作是非實作、會改動既有對象（例如 skill、文件、規則集）的任務時，依 `orchestrator-pm` `references/non-product-route.md` § 1、§ 2、§ 9 寫需求對照，使用者看過才做第一處修改；進度總覽依 § 9 | How you work |
 
 ## 3. 其他
 
-- **其他角色的 skill 沒有提到 Helper**：使用者定案不修改其他角色的 skill；manager 與 factory 以文字發動 Helper（E1、E6），`orchestrator-pm`、`orchestrator-factory` 本文沒有對應條文，屬刻意設計。
+- **其他角色的 skill 只在需求對照處提到 Helper**：建立 Helper 時使用者定案不修改其他角色的 skill；manager 與 factory 以文字發動 Helper（E1、E6），`orchestrator-pm`、`orchestrator-factory` 本文沒有發動 Helper 的條文，屬刻意設計。1.2 起 `orchestrator-pm` `references/non-product-route.md` § 9 寫明需求對照與進度總覽也供 helper 的 run 使用，依使用者 2026-12-09 的指示（E18）。
 - **契約與脈絡沒有固定格式**：E7–E11 只要求建立並記錄契約，沒有欄位或範本；使用者要求規範保持彈性，屬刻意設計。
 - **預設脈絡檔名與「記錄契約」由 agent 自定**：`helper-context.md` 與 E11 是建立 skill 時 agent 自行決定並已揭露的兩項（manager run `2026-11-04-next-skill-evolution`），使用者未另行指示。
 - **沒有專屬 README**：本 skill 沒有對應的說明文件；根目錄 `README.md` 的 skill 一覽已列入（協作與判斷）。
 
 ## 4. 與前版差異
 
+- 1.2（2026-12-09）：非實作、有前後異動的任務先寫需求對照（來源：manager run 2026-12-09-user-review-gate `requirements-comparison.md` E16；審查分類 `reviews/_triage.md` 第一輪 #5 與第 2 輪 #3）。新增：E18。§3：「其他角色的 skill 沒有提到 Helper」改為只在需求對照處提到。
 - 1.1（2026-12-03）：引用交付資料夾規範（來源：manager run 2026-12-03-security-analysis-incident-feedback `requirements-comparison.md` Round 2、`changes/02`；審查分類 `reviews/_triage.md` 第一輪）。新增：E17。
 - 1.0（2026-11-05）：新增 skill，首次拆解（來源：manager run 2026-11-04-next-skill-evolution `orchestrator-helper-draft.md`）。

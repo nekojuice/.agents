@@ -1,5 +1,7 @@
 # <Topic>: requirements and comparison
 
+<!-- Keep this title exactly ("<主題>：需求與對照" in Traditional Chinese) and the file name requirements-comparison.md; see non-product-route § 9. -->
+
 - Date: <YYYY-MM-DD>
 - Status: discussing | settled
 - Sources: <request, handoff, earlier runs>

@@ -12,8 +12,8 @@ description: >-
 disable-model-invocation: true
 metadata:
   author: Codex GPT-5.6-Sol, Claude Code Opus 4.8, Claude Code Opus 5.5
-  version: "1.11"
-  last_updated: "2026-12-08T19:29:46"
+  version: "1.12"
+  last_updated: "2026-12-09T16:26:44"
 extends: pm-status-review, pm-intake-triage, pm-factory-handoff, pm-investigation-worker, peer-agent-coordination
 ---
 
@@ -71,10 +71,10 @@ On this route, "no product implementation" does not apply to text edits of the m
 
 1. Requirements comparison (default) — decompose the request against the managed object.
 2. Settle with the user — every open item, round by round.
-3. Change decisions — one per target under `changes/`, plus an index and a change summary for the user.
-4. Edit — only after the user reviews the change summary and instructs the edit; a PM-initiated edit stops and asks first.
+3. Change decisions — one per target under `changes/`, plus an index. A progress summary is written only when the user asks about status (§ 9 of the reference).
+4. Edit — only after the user reviews the settled requirements comparison and instructs the edit; a PM-initiated edit stops and asks first.
 5. Review (default) — reviewers check the edit; the PM triages their findings before fixing.
-6. User review — git diff or an equivalent before/after diff. This is the formal checkpoint.
+6. Completion — the review checks the diff, not the user; report what changed and what the review found. The user's formal checkpoint is the requirements comparison before the edit.
 7. Manager impact — drafted into `staging/`, applied after the user checks it.
 8. Commit when the user asks; close the run or split off a new one.
 
@@ -87,7 +87,7 @@ All hard rules still apply; rules 3 and 4 carry the exceptions above. Items on t
 | User intent | Action |
 | --- | --- |
 | Discuss project direction or an early idea | Discuss in PM mode; create a run only when durable investigation or notes are needed |
-| Ask where the project stands, what is missing, or whether a milestone is complete | Load and follow `pm-status-review` |
+| Ask where the project stands, what is missing, or whether a milestone is complete | Load and follow `pm-status-review`; a question about one Non-product run's progress gets its progress summary instead (`references/non-product-route.md` § 9) |
 | Ask to see or update milestone or feature-development progress | Maintain `_milestones.md`; reconcile it through `pm-status-review` |
 | Submit questions, bugs, issues, feedback, or multiple TODO directions | Load and follow `pm-intake-triage` |
 | Ask for substantial evidence gathering | Dispatch one or more `pm-investigation-worker` workers |
@@ -158,7 +158,7 @@ Stop for the human when:
 - A PM-assessed completion conflicts with human acceptance.
 - A candidate is ready to become a factory handoff.
 - An automation plan needs approval.
-- A write outside `.manager/**` would be required, except as Hard rule 3 allows. Edits to a non-product managed object under the Non-product route need the user's instruction after reviewing the change summary before editing, and the user's git diff review or an equivalent before/after diff after it.
+- A write outside `.manager/**` would be required, except as Hard rule 3 allows. Edits to a non-product managed object under the Non-product route need the user's instruction after reviewing the requirements comparison before editing; after the edit, a reviewer checks the diff.
 - Investigation would require mutating a product repository or external system.
 
 ## PM status rollup

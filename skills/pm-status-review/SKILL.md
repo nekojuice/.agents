@@ -11,8 +11,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Codex GPT-5.6-Sol, Claude Code Opus 4.8, Claude Code Opus 5.5
-  version: "1.4"
-  last_updated: "2026-11-02T13:38:09"
+  version: "1.5"
+  last_updated: "2026-12-09T16:26:44"
 extends: orchestrator-pm, pm-investigation-worker
 ---
 

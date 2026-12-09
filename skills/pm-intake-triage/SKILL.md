@@ -10,8 +10,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Codex GPT-5.6-Sol, Claude Code Opus 5.5
-  version: "1.1"
-  last_updated: "2026-10-20T11:49:52"
+  version: "1.2"
+  last_updated: "2026-12-09T16:17:48"
 extends: orchestrator-pm, pm-investigation-worker, pm-factory-handoff
 ---
 
@@ -42,7 +42,7 @@ Turn mixed incoming reports into answers, bounded investigations, and coherent p
 4. Group items only when evidence supports a common cause, dependency, or desired outcome. Preserve links to every original source item.
 5. Dispatch `pm-investigation-worker` for bounded code, document, or legacy comparison work.
 6. Classify each item as answered, investigating, duplicate-or-related, suspected-bug, confirmed-bug, design-concern, initiative, risk, deferred, or rejected.
-7. Form factory candidates around coherent outcomes or root causes, not around report count. When the managed object is on the orchestrator-pm `## Non-product route`, form the candidate the same way, but its execution path is that route (run-local change decision document, direct edit, git diff review), not the factory.
+7. Form factory candidates around coherent outcomes or root causes, not around report count. When the managed object is on the orchestrator-pm `## Non-product route`, form the candidate the same way, but its execution path is that route (requirements comparison for the user, direct edit, review by a reviewer), not the factory.
 8. Present candidate rationale, scope boundary, evidence, confidence, dependencies, and unknowns.
 9. Wait for explicit human establishment before invoking `pm-factory-handoff`. Do not invoke `pm-factory-handoff` for a `non-product` candidate; hand it to the orchestrator-pm `## Non-product route`, which still waits for the human instruction that route requires.
 

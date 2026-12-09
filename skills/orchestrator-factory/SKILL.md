@@ -14,8 +14,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Cursor Grok 4.5, Codex GPT-5, Claude Code Opus 5.5
-  version: "1.18"
-  last_updated: "2026-12-08T19:29:46"
+  version: "1.19"
+  last_updated: "2026-12-09T16:26:44"
 ---
 
 # orchestrator-factory
@@ -105,13 +105,13 @@ Choose the route before creating new artifacts or dispatching workers:
 - **Project implementation** — durable changes to product behavior, source code, project configuration, data/schema, or a feature/fix intended to become part of the project. Use the full opsx workflow below unless the user explicitly sets another approved process.
 - **Non-project implementation** — research, analysis, inventory, planning, documentation-only work, audits, or another deliverable that does not implement a durable project change. Do not require an OpenSpec change package. Build a task-specific route using only relevant skills and workers.
 
-Both routes start after Converge (§ 1b). A non-project route must still state its deliverable, allowed writes, named-worker assignments when dispatching, verification method, and required human checkpoints. Reuse the factory run controls where useful, but do not invent empty propose/apply/sync/archive stages merely to resemble opsx. If the classification is ambiguous and changes the workflow materially, raise it as a discussion question (§ 1b).
+Both routes start after Converge (§ 1b). A non-project route must still state its deliverable, allowed writes, named-worker assignments when dispatching, verification method, and required human checkpoints. Reuse the factory run controls where useful, but do not invent empty propose/apply/sync/archive stages merely to resemble opsx. If the classification is ambiguous and changes the workflow materially, raise it as a discussion question (§ 1b). A non-project task that changes something that already exists (a skill, a document, a rule set) first writes the requirements comparison per orchestrator-pm `references/non-product-route.md` § 1, § 2, and § 9, and stops for the user's review before the first change; the progress summary follows § 9.
 
 ### Plan route (optional)
 
 For non-project work that dispatches workers, recommend this route at Converge; the user may decline it. The route is: write the plan, review it, then execute.
 
-1. **Plan** (Stage `plan`, through plan review) — write `_plan.md` in the run: goal, scope and what is left out, deliverables and their paths, allowed writes, worker assignments, verification method, human checkpoints, and what later work should take over. It stands in for the § 3 dispatch table.
+1. **Plan** (Stage `plan`, through plan review) — after the requirements comparison when the task changes something that already exists (§ Workflow selection), write `_plan.md` in the run: goal, scope and what is left out, deliverables and their paths, allowed writes, worker assignments, verification method, human checkpoints, and what later work should take over. It stands in for the § 3 dispatch table.
 2. **Plan review** — follow `change-review-request` and `change-review-response` with the plan as the object under review; a separate reviewer writes the response, never the orchestrator. On `needs doc fix`, amend the plan and review again without stopping. On `ready to apply`, execute.
 3. **When to stop** — stop on `needs user clarify`, or when the plan still needs fixes after two amendment rounds, and give the user the remaining items as one list per `need-ask-user-guide`. When the user asked at Converge to see the plan first, also stop once the review passes.
 4. **Execute** (Stage `execute`) — dispatch per the plan; write deliverables to the paths it names, and confirm completed operations by its verification method.
@@ -568,6 +568,7 @@ constraint: follow e2e-review boundaries; write only .e2e/ and run_dir/e2e-revie
 | Gate | When | You do |
 | --- | --- | --- |
 | Action start | End of Converge (§ 1b) | Wait for the user to start the action, even with no decisions needed, unless already authorized for that case. Not used under § Automation |
+| Requirements comparison | Non-project task that changes something that already exists, before the first change (§ Workflow selection) | Wait until every open item is settled and the user instructs the change |
 | Changes review | After propose | Wait; user inspects change packages. **Hint** optional change-doc review — never auto-required. Under § Automation, held once for the whole batch |
 | Dispatch confirm | After dispatch plan | Wait; no workers until confirm / subset / reassign. If change-review was opted in and response ≠ `ready to apply`, hold green-light until resolved. Under § Automation, the batch change review stands in. On the plan route, Action start at Converge stands in |
 | Human E2E | After agent E2E review (or Check, when E2E was left out) | Write the manager handoff (§ Manager handoff), present the `_review-checklist.md` (revised after agent E2E review, or the full list when E2E was left out), update `.factory/_review-queue.md` outside § Automation, then wait; user runs E2E on what remains. Tick items the user reports passed (§ Cross-run review queue). Under an automation plan, follow § Automation instead |
@@ -581,8 +582,8 @@ Applies to requirement changes or E2E findings (agent or human) after apply and 
 
 - **Amend or open new** — amend the existing change when intent and scope stay the same; open a new change for a new capability or a changed meaning.
 - **Docs and tests** — how the amendment is annotated in the change docs follows `opsx-propose-guide` `## Amendments`; which existing assertions may change follows `opsx-apply-guide` `## Amendment rounds`. Record the round in `_status.md`; Stage keeps its existing values.
-- **Gate** — an amendment the user requests directly skips the Changes review gate but is recorded in the run (`_memory.md` `## User decisions`); when it edits change docs, the user's review of the change summary in the comparison below comes before the edit. An amendment the orchestrator initiates returns to Changes review.
-- **Before-and-after comparison** — when an amendment round edits change docs, follow orchestrator-pm `references/non-product-route.md` § 1 Requirements comparison through § 4 Edit, and § 6 User review, with the templates it links, inside this run. Put each round's files under `amend-NN/` in the run, never overwriting an earlier round; the PM-only parts (status changes, `findings/`, manager impact) do not apply in the factory. § 1's skip for a small edit to a single target with a clear request applies; when § 1 is skipped, the source is the user's original request.
+- **Gate** — an amendment the user requests directly skips the Changes review gate but is recorded in the run (`_memory.md` `## User decisions`); when it edits change docs, the user's review of the requirements comparison below comes before the edit. An amendment the orchestrator initiates returns to Changes review.
+- **Before-and-after comparison** — when an amendment round edits change docs, follow orchestrator-pm `references/non-product-route.md` § 1 Requirements comparison through § 6 Completion, and § 9, with the templates it links, inside this run. Put each round's files under `amend-NN/` in the run, never overwriting an earlier round; the PM-only parts (status changes, `findings/`, manager impact) do not apply in the factory. § 1's skip for a small edit to a single target with a clear request applies; when § 1 is skipped, the source is the user's original request.
 - **Dispatch** — dispatch confirmation still applies (rule 3). A user-requested amendment that names the worker to carry it out counts as that confirmation.
 - **Large-scale amendments** — the orchestrator marks the amendment as large-scale and hands it to a worker; the Check worker then verifies each test change the worker lists against `opsx-apply-guide` `## Amendment rounds` (Check prompt `amendment:` line).
 

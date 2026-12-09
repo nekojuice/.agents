@@ -29,4 +29,4 @@
 
 ## Acceptance
 
-- <Points the user checks in the git diff or equivalent before/after diff: where each rule landed, what stayed unchanged, required metadata updated, repository rules respected>
+- <Points the reviewer checks in the diff or an equivalent before/after comparison: where each rule landed, what stayed unchanged, required metadata updated, repository rules respected>

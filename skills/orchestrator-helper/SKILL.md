@@ -10,8 +10,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.1"
-  last_updated: "2026-12-03T08:47:50"
+  version: "1.2"
+  last_updated: "2026-12-09T16:26:44"
 ---
 
 # orchestrator-helper
@@ -55,3 +55,7 @@ whoever set it.
 - Communicate with the manager or factory as the work requires.
 - When the work produces a deliverable for the user and neither the user nor the contract
   gives an output path, follow `deliverables-guide`.
+- When the work is a non-implementation task that changes something that already exists,
+  such as a skill, a document, or a rule set, write the requirements comparison per
+  orchestrator-pm `references/non-product-route.md` § 1, § 2, and § 9, and have the user review it
+  before the first change. The progress summary follows § 9.

@@ -60,6 +60,7 @@ Updated: 2026-12-09
 | SK-EB | 實作 | M7 | verifying | run 2026-12-08-e2e-boundaries；`requirements-comparison.md`、`reviews/_triage.md` |
 | SK-RE | 實作 | M7 | verifying | run 2026-12-08-recording-and-eval；`requirements-comparison.md`、`reviews/_triage.md` |
 | SK-RG | 實作 | M7 | verifying | run 2026-12-09-user-review-gate；`requirements-comparison.md`、`reviews/_triage.md` |
+| SK-TP | 實作 | M7 | verifying | run 2026-12-09-thought-palette-extract-1-2；`requirements-comparison.md`、`reviews/_triage.md` |
 
 ## Backlog / not started
 

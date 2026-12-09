@@ -27,6 +27,7 @@ M6 進行中：factory 插入 agent E2E review。2026-11-04 起第二輪實用�
 | SK-EB | initiative | E2E 邊界（e2e-review 1.4、opsx-propose-guide 1.8、opsx-apply-guide 1.6、orchestrator-factory 1.18） | verifying | medium | none | 已 commit（ad88b87）；下次 agent E2E review 時試用 |
 | SK-RE | initiative | 記錄與評估（skill-feedback-notes 1.2、work-effort-eval 1.1、兩個 orchestrator 的引用句） | verifying | medium | none | 已 commit（ad88b87）；下次 run 收尾評估時試用 |
 | SK-RG | initiative | 修改前的使用者關卡改為需求對照、新增進度總覽（orchestrator-pm 1.12、orchestrator-factory 1.19、orchestrator-helper 1.2、pm-intake-triage 1.2、pm-status-review 1.5） | verifying | medium | none | 已 commit（80a2799）；下次非實作、有前後異動的任務時試用 |
+| SK-TP | initiative | thought-palette-extract 1.2 跟進工具現況 | verifying | low | none | 已 commit（847ee2b）；後續修改由使用該 skill 的專案提出 |
 | SK-R2 | debt | 元素對照重拆時發現的殘留不一致 | inbox | medium | none | 下一輪修改 skill 時併入 |
 | SK-X2 | initiative | 從歷次工作紀錄抽取通用規則 | inbox | medium | none | 使用者決定何時開蒐集輪 |
 
@@ -36,7 +37,7 @@ M6 進行中：factory 插入 agent E2E review。2026-11-04 起第二輪實用�
 - 殘留不一致未修（SK-R2；正文在各元素對照 §3）。
 - agent E2E review 只完成第一階段試用，長期穩定度待觀察。
 - SK-E2 的 e2e-review 修改尚未在實際專案重跑驗證（冒煙測試在暫存專案）。
-- SK-H、SK-DC、SK-CR、SK-PR、SK-FN、SK-EF、SK-TG、SK-DL、SK-PV、SK-EB、SK-RE、SK-RG 尚未試用；SK-SA 1.0、1.1 各試用一次（事件模式），1.2 尚未試用。
+- SK-H、SK-DC、SK-CR、SK-PR、SK-FN、SK-EF、SK-TG、SK-DL、SK-PV、SK-EB、SK-RE、SK-RG、SK-TP 尚未試用；SK-SA 1.0、1.1 各試用一次（事件模式），1.2 尚未試用。
 - `change-log` 使用者要檔案時寫到工作目錄，與 `deliverables-guide` 的位置不同；未處理。
 - run `2026-12-02-security-risk-analysis-skill` 的 5 筆 skill 筆記：工作評估兩筆已在 SK-RE 處理；其餘三筆（安全相關腳本的審查配置、「好讀」拆成結構與行文、peer 回覆只存在紀錄檔）為觀察，再出現時再議。
 - need-ask-user-guide 可靠度未驗證，檢討延後（SK-NA）。

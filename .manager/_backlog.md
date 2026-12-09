@@ -23,6 +23,7 @@
 | SK-EB | initiative | E2E 邊界：付費端點只限專案規範或使用者事先列出的，其餘列人工驗收；啟動會自動處理工作、寫入資料或呼叫外部服務的程序前先確認前提；畫面項只靠 API、資料庫或文件判斷算限制；會改正式環境的腳本放專案內隨程式交付，請使用者執行前先說明用途；使用者指定值時不自行保留其他預設；E2E 觀察與已定案決定衝突時進待決 | 2026-12-08 skill 回饋交接與使用者 | verifying | 已 commit（ad88b87）並沖入；試用 |
 | SK-RE | initiative | 記錄與評估：使用者更正 agent 行為時也記 skill 筆記（限 factory、manager、helper 的 run），每筆當下寫入；工作評估的打點加開始修改、起草文件、中斷與恢復，起草時間算 agent 時間；決策清單、審查輪次、流程提醒、使用者開啟的修正輪補上計數定義，新增流程變更與審查發現數 | 2026-12-08 skill 回饋交接與 skill 筆記 | verifying | 已 commit（ad88b87）並沖入；試用 |
 | SK-RG | initiative | 修改前的使用者關卡改為需求對照：非產品路線修改前由使用者看定案的需求對照（語意層面的 diff 預覽，檔名 `requirements-comparison.md`、標題固定「<主題>：需求與對照」）並指示後才改，git diff 改由修改後派的 review worker 審；新增進度總覽（`progress-summary.md`、標題固定「<主題>：進度總覽」），是管理層報告，只在使用者問狀態時給，不是判斷依據也不是關卡；依問內容或問狀態辨識兩份文件；factory、helper 在非實作、會改動既有對象的任務也用這兩份文件；拿掉 `changes/_summary.md` | 2026-12-09 使用者 | verifying | 已 commit（80a2799）並沖入；試用 |
+| SK-TP | initiative | thought-palette-extract 1.2 跟進工具現況：關聯說明改為工具已畫出、不能編輯、刪除元素連帶清除、融合只補缺少的配對；第 2 步以文字提問；盤總分說明與程式一致；相容約束只新增選填欄位；1.1 審查剩餘的措辭修正。工具尚未完成的部分（關聯修改走草稿區、MCP 直接交付）留待使用該 skill 的專案提出 | 2026-12-09 使用者 | verifying | 已 commit（847ee2b）並沖入；試用 |
 | SK-R2 | debt | 元素對照重拆時發現的殘留不一致：orchestrator-pm、pm-factory-handoff、pm-status-review、orchestrator-factory、commit-message-suggestion、peer-agent-coordination 與兩份 readme（正文在各對照 §3） | 2026-11-02 元素對照 | inbox | 下一輪修改 skill 時併入 |
 
 ## Deferred

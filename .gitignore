@@ -1,0 +1,12 @@
+# Files produced when skill scripts run; they never belong in a skill.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+*.tsbuildinfo
+
+# Operating system files
+.DS_Store
+Thumbs.db

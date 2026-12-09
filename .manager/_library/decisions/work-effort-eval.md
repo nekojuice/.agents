@@ -2,8 +2,8 @@
 
 - Status: accepted
 - Scope: work-effort-eval、orchestrator-factory、orchestrator-pm
-- Date: 2026-11-18
-- Authority: 使用者明確指示（manager run `2026-11-18-skill-expression-and-effort` 的 `requirements-comparison-effort-metrics.md` §1、§6–§8）
+- Date: 2026-11-18，2026-12-08 補當下打點與計數定義
+- Authority: 使用者明確指示（manager run `2026-11-18-skill-expression-and-effort` 的 `requirements-comparison-effort-metrics.md` §1、§6–§8；2026-12-08 manager run `2026-12-08-recording-and-eval` 的 `requirements-comparison.md` 與 Reply round 1）
 
 ## Decision
 
@@ -14,11 +14,14 @@
 - 以 run 為單位；可隨時獨立發動，直接視為一個獨立 run；中途或事後發動時，缺的訊號標為未記錄，不當成零。
 - 不做事前估計難度與時長：初期估計差異大，估錯會給使用者錯誤的信心。
 - 三軸分開、不互相換算：量（只作參考，量多不代表難）、agent 負擔、使用者負擔。
-- 兩種累計時間：使用者互動時間（只算在線，與決策負擔相關）、agent 自動工作時間（與量相關）。
-- 記錄不是稽核日誌：以主線任務為主，盡量當下寫、不勉強；orch 只記自己看得到的訊號，檔案已有的訊號由 eval 自己數，沒記到的由 eval 收尾時找出。觸發 skill 問題反饋時照常記到 skill 回饋筆記，並加一筆不良記錄。
+- 兩種累計時間：使用者互動時間（只算在線，與決策負擔相關）、agent 自動工作時間（與量相關）。起草要交給使用者的文件，從開始到交出算 agent 工作時間，即使在討論中；中斷到恢復之間不計任何時間。
+- 記錄不是稽核日誌：以主線任務為主；orch 只記自己看得到的訊號，檔案已有的訊號由 eval 自己數，沒記到的由 eval 收尾時找出。觸發 skill 問題反饋時照常記到 skill 回饋筆記，並加一筆不良記錄。
+- 當下打點：每次派工與回收、每個人類關卡、開始修改、起草文件的開始與交出、中斷與恢復，發生當下蓋章；事件發生當下寫，不留到收尾補。一次打點或一筆事件只是一次編輯，不算中斷主線工作。兩個 orchestrator 的工作評估段落各列一句提醒，不在每個派工與關卡步驟各加一句。
+- 計數定義：決策清單只數使用者要作答的列；審查輪次依審查對象計，同一次派出審同一對象的多名 reviewer 算一輪，不同對象不相加，取輪數最多的對象；流程提醒只算 agent 漏掉或偏離既有步驟，使用者對流程的新要求（含事先講的限制）記為流程變更，只報數；使用者加派審查、擴大 orch 提的修正輪，都算使用者開啟的修正輪；審查發現數在輪次旁只報數、不分級。錨點門檻不變。
 - 收尾評估是啟用後必做的動作，不設人閘；派出前提醒使用者，產出報告時告知路徑。
 - eval 由 orch 派新子代理，比照既有 review；orch 可忽略、回絕或修改結果，但大部分尊重 eval。
 - 輸出：原始次數加分級，分級有寫死的錨點；記錄 orch 與 eval 的模型、平台與型號。
 - 跨 run 累積放 manager 的正典台帳 `_effort-ledger.md`（屬專案管理）；不在本框架內的單次執行不記錄基準。
-- 本 skill 本身要多輪校正，如同 LLM-as-a-judge 的提示；校正材料經 skill 回饋筆記交回。
+- 本 skill 本身要多輪校正，如同 LLM-as-a-judge 的提示；校正材料經 skill 回饋筆記交回。只有單一 run 提到的校準觀察先留作觀察，跨 run 重複才改。
+- 不做：長 run 的用量與 context 預算（使用者 2026-12-08 決定不開項）。
 - 歸因、出口、錨點等邏輯主架構由 agent 設計，見 skill 本文。

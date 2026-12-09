@@ -1,9 +1,9 @@
 # change-review-request 元素對照
 
 - 分支：factory
-- 對照版本：`skills/change-review-request/SKILL.md` version 1.2，last_updated 2026-11-10T17:16:31
+- 對照版本：`skills/change-review-request/SKILL.md` version 1.3，last_updated 2026-12-08T19:23:15
 - 讀過的檔案：`SKILL.md`、`FORMAT.md`、`agents/openai.yaml`（僅 `allow_implicit_invocation: true`）；交叉引用核對（唯讀）：`change-review-response/SKILL.md`、`code-review/SKILL.md` step 3 與 Finding tags、`orchestrator-factory` 的 change-doc review 段落
-- 狀態：已檢查，2026-11-10 移入 manager 正式文件
+- 狀態：已檢查，2026-11-10 移入 manager 正式文件，2026-12-08 依 1.3 更新
 
 ## 1. 摘要
 
@@ -13,7 +13,7 @@ change-review-request 由 brief 撰寫者（orchestrator／請求方）使用：
 
 1. 確定目標：工廠 `run_dir`（只有使用者已指定該 run 時才建立）、change package 路徑、依層級列出的決策脈絡來源、只在能支撐 checklist 項目時才列的選用路徑。
 2. 選 `NN`：列出 `run_dir` 內既有 request，取下一個兩位數編號。
-3. 依 `FORMAT.md` 全部段落撰寫：Meta、已定案需求、判斷原則、審查 checklist（保留邀請 reviewer 提出 checklist 外疑慮的固定段落）、參考路徑；Meta 指明預期 response 檔名。
+3. 依 `FORMAT.md` 全部段落撰寫：Meta、已定案需求、判斷原則、審查 checklist（保留邀請 reviewer 提出 checklist 外疑慮的固定段落，最後一列固定查沒揭露的無依據設計）、參考路徑；Meta 指明預期 response 檔名。
 
 完成後停止，除非使用者明確要求，否則不寫 response。在工廠流程中，這是 propose 之後的 opt-in 選項，永不自動強制（`orchestrator-factory`）。
 
@@ -38,7 +38,7 @@ change-review-request 由 brief 撰寫者（orchestrator／請求方）使用：
 | E15 | 產物格式 | Meta | run_dir、Change id、Change path、Purpose（apply 前判斷 change package 文件是否符合已定案需求）、Expected response（同 run_dir、由 reviewer 撰寫） | FORMAT 請求 §1 |
 | E16 | 產物格式 | 已定案需求 | 編號列出 change 文件必須表達的已定案需求；只引用或轉述使用者定案者；本節是第 1 層來源，判斷時優先於所有其他來源 | FORMAT 請求 §2 |
 | E17 | 產物格式 | 判斷原則 | 表格：原則／審查時如何使用 | FORMAT 請求 §3 |
-| E18 | 產物格式 | 審查 checklist 與整體 verdict | 表格：#／Focus／Judgment／Evidence；要求 reviewer 每列判 pass／gap／unclear 並附檔案與章節證據；另要求整體 verdict（`ready to apply`／`needs doc fix`／`needs user clarify`）；固定邀請段：reviewer 可提出自己的疑慮，在 response 的 Reviewer concerns 依分類記錄，任一 `change-design-flaw` 使 verdict 至少為 `needs user clarify` | FORMAT 請求 §4 |
+| E18 | 產物格式 | 審查 checklist 與整體 verdict | 表格：#／Focus／Judgment／Evidence，最後一列為固定列（E32），編號接續前列字母；要求 reviewer 每列判 pass／gap／unclear 並附檔案與章節證據；另要求整體 verdict（`ready to apply`／`needs doc fix`／`needs user clarify`）；固定邀請段：reviewer 可提出自己的疑慮，在 response 的 Reviewer concerns 依分類記錄，任一 `change-design-flaw` 使 verdict 至少為 `needs user clarify` | FORMAT 請求 §4 |
 | E19 | 產物格式 | 參考路徑 | change package（必讀，審查對象）：proposal、design、tasks、相關 specs；決策脈絡來源（唯讀，有疑問時查）：依層級分組、高層在前、每項標層級，空層寫 `none`，change package 為第 4 層，第 1 層舉例為 run 中使用者確認的交接項（例如工廠 `_memory.md`）；選用路徑（E10）；層級清單（change package 為第 4 層）與 `code-review` step 3 的正本保持語意一致 | FORMAT 請求 §5 |
 | E20 | 產物格式 | response 文件段落 | Overall verdict（三選一加一段理由）；Checklist results（鏡像 request 每列，附 change 文件路徑章節或決策脈絡來源並標層級）；Gaps and unclear items（全部 pass 時省略）；Reviewer concerns（一列一項，無則 `none`；`change-design-flaw` 列須寫出衝突的高層來源或說明為何判為設計缺陷；欄位為 Category／Concern／Evidence／Reasoning）；Context consulted（實際查閱的來源、層級與它校準了哪個判斷，brief 未列者標 "not in brief"，無則 `none`）；Recommended next action | FORMAT Response document |
 | E21 | 產物格式 | next action 三值 | 恰一個：`confirm dispatch`（文件相符，使用者準備好就可往 apply 走）／`amend change`（指明要改的 change 檔與最小修正）／`needs_input`（只列使用者才能回答的問題） | FORMAT Response document |
@@ -52,6 +52,7 @@ change-review-request 由 brief 撰寫者（orchestrator／請求方）使用：
 | E28 | metadata | extends | frontmatter 最外層 `extends: change-review-response`（response 端反向 `extends: change-review-request`） | frontmatter |
 | E30 | 共用格式 | 審查對象 | OpenSpec change 套件，或 factory 計畫路線的 run 計畫（`run_dir/_plan.md`）；審查計畫時 FORMAT 中的「change」讀作「計畫」、「apply」讀作「執行」，判定值、下一步、分類名稱不變；Meta 以 Plan path 取代 Change id 與 Change path，Purpose 為計畫是否涵蓋已定需求、執行前無疏漏；參考路徑列計畫與其列出的輸入；計畫同屬第 4 級；SKILL 開頭與 Step 1 同步，Done when 含 plan path | FORMAT § Review object；開頭段；§1 |
 | E31 | 判斷規則 | 計畫的 checklist 範圍 | 審查計畫時，checklist 也涵蓋 `orchestrator-factory` § Plan route 第 1 步要求的各項 | §3 |
+| E32 | 硬規則 | 無依據設計的固定列 | 每份 checklist 的最後一列固定為「change 有沒有找不到已定案需求或決策脈絡來源依據、又沒揭露的設計」；change 含這種設計而沒揭露時判 gap，補揭露或拿掉即可修；change 已揭露的 agent 假設判 pass | §3、FORMAT 請求 §4 範本與說明 |
 
 ## 3. 其他
 
@@ -62,6 +63,7 @@ change-review-request 由 brief 撰寫者（orchestrator／請求方）使用：
 
 ## 4. 與前版差異
 
+- 1.3（2026-12-08）：checklist 固定查沒揭露的無依據設計（來源：manager run 2026-12-08-provenance-and-self-decision `requirements-comparison.md` E6；審查分類 `reviews/_triage.md` 第一輪 #3）。新增：E32。修改：E18 checklist 範本加固定列；摘要第 3 步。
 - 1.2（2026-11-10）：審查對象擴充為 factory 計畫路線的 run 計畫（來源：manager run 2026-11-04-next-skill-evolution `changes/02`）。新增：E30 審查對象、E31 計畫的 checklist 範圍。E1、E2、E8 的說明同步適用計畫（description、開頭段、Step 1）。
 
 對照 run `2026-10-19-skill-improvement` 的 `staging/_baseline-2026-10-19/factory/change-review-request.md`（前版 E1–E20，version 1.0）：

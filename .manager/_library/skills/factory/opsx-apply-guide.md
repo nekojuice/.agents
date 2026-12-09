@@ -1,9 +1,9 @@
 # opsx-apply-guide 元素對照
 
 - 分支：factory
-- 對照版本：`skills/opsx-apply-guide/SKILL.md` version 1.5，last_updated 2026-11-04T10:24:00
-- 讀過的檔案：`SKILL.md`、`agents/openai.yaml`（僅 `allow_implicit_invocation: true`）；交叉引用核對（唯讀）：`orchestrator-factory` 的 `### Amendment rounds`、self-fix 段落、§2 清單層級與 apply prompt 的 `verification_level`、§5 末段與 §5b，`opsx-propose-guide` 的 Amendments、§5 與 §6，`need-ask-user-guide` 的 `## Present pending decisions at checkpoints`，`e2e-review`（工作樹 version 1.2）`SKILL.md` 的 Boundaries 與 Required input
-- 狀態：已檢查，2026-11-04 移入 manager 正式文件
+- 對照版本：`skills/opsx-apply-guide/SKILL.md` version 1.6，last_updated 2026-12-08T19:22:59
+- 讀過的檔案：`SKILL.md`、`agents/openai.yaml`（僅 `allow_implicit_invocation: true`）；交叉引用核對（唯讀）：`orchestrator-factory` 的 `### Amendment rounds`、self-fix 段落、§2 清單層級與 apply prompt 的 `verification_level`、§5 末段與 §5b，`opsx-propose-guide` 的 Amendments、§5 與 §6，`need-ask-user-guide` 的 `## Present pending decisions at checkpoints`，`e2e-review`（1.4）`SKILL.md` 的 Boundaries 與 Required input
+- 狀態：已檢查，2026-11-04 移入 manager 正式文件，2026-12-08 依 1.6 更新
 
 ## 1. 摘要
 
@@ -11,7 +11,7 @@
 
 在工廠流程中，它屬於 Apply 階段，由 apply worker 與 `openspec-apply-change`、`test-first`、`hard-verify` 一起載入；工廠的 self-fix 引用本 skill 的 anti-cheat 作為測試變更的唯一來源，工廠在 propose 時依本 skill §4 設定 run 的清單層級，經 `verification_level` 傳給 apply worker。本 skill 產出的開發者驗證清單，在工廠中先成為 agent E2E review 的輸入，再由 orchestrator 依結果精簡後交人。
 
-工作順序：逐 task 實作，每個 task 完成即勾選，每節完成時回頭對帳 → 以 test-first 實作，單元測試全綠為完成標準 → 全程遵守測試變更紀律（anti-cheat），想改測試但任務包未要求時停下回報 → 不自行跑 E2E，改寫成步驟；協調流程可先交專責 E2E reviewer（例如工廠的 `e2e-review`），剩下的才交開發者，協調者自己也不操作 E2E → 收尾時產出開發者驗證清單，層級分兩級：broad（預設，大型或連鎖實作的端到端功能或業務流程）與 focused（使用者發起的小修改或 debug，寫必看事項，debug 時寫 bug 原因），寫入 `tasks.md` 尾段，並在對話或回傳結果中呈現 → 誠實回報完成狀態；過程中遇到範圍外發現就回報，不自行更新 change 任務以外的文件，實作與任務包不同就記錄偏離。若處理的是修訂輪，另依 Amendment rounds：以被取代行為為測試改寫邊界，並在 `tasks.md` 記錄測試對應。
+工作順序：逐 task 實作，每個 task 完成即勾選，每節完成時回頭對帳 → 以 test-first 實作，單元測試全綠為完成標準 → 全程遵守測試變更紀律（anti-cheat），想改測試但任務包未要求時停下回報 → 不自行跑 E2E，改寫成步驟；協調流程可先交專責 E2E reviewer（例如工廠的 `e2e-review`），剩下的才交開發者，協調者自己也不操作 E2E → 收尾時產出開發者驗證清單，層級分兩級：broad（預設，大型或連鎖實作的端到端功能或業務流程）與 focused（使用者發起的小修改或 debug，寫必看事項，debug 時寫 bug 原因），寫入 `tasks.md` 尾段，並在對話或回傳結果中呈現；要使用者執行會改正式環境的腳本時，該項先寫用途再給指令 → 誠實回報完成狀態；過程中遇到範圍外發現就回報，不自行更新 change 任務以外的文件，實作與任務包不同就記錄偏離。若處理的是修訂輪，另依 Amendment rounds：以被取代行為為測試改寫邊界，並在 `tasks.md` 記錄測試對應。
 
 ## 2. 元素
 
@@ -37,7 +37,8 @@
 | E18 | 產物格式 | 開發者驗證清單的內容與擁有者 | 收尾時由套用 session 擁有最終清單（實作可能與 proposal 預想不同），由使用者確認；有測試的列出應測項目，含 E2E 步驟（§3）；協調者先跑 E2E reviewer 時，這份清單就是 reviewer 的輸入，依 reviewer 結果篩選屬協調者的工作；只需檢查的列出檢查項目 | §4 |
 | E19 | 邊界條件 | 清單抽象層級（正本） | 本節是正本，`opsx-propose-guide` 與協調流程引用它。分兩級，採用協調者指定的層級（例如 `verification_level`），否則依工作判斷：broad（預設；大型或連鎖實作）每項是端到端的功能或業務流程，有 UI 時以 UI 操作描述，不列個別控制項、訊息文字、內部實作；focused（使用者發起的小修改或 debug）寫明修改後必須觀察的事項，debug 時寫 bug 原因，修改對象是控制項或訊息時點名它。兩級共通：同一畫面的檢查歸在同一項或同一處；只列需要人判斷的，排除單元測試或硬檢查已涵蓋者與簡單邏輯檢查（`need-ask-user-guide` 的 `## Present pending decisions at checkpoints`）；附三則佔位對照（對 broad 過細、broad、focused），聲明只示層級、不是範本 | §4 |
 | E27 | 邊界條件 | self-fix 修好的問題不列 | 在 self-fix 輪次中修好的問題不列入清單，也不會讓工作變成 focused | §4 |
-| E25 | 硬規則 | 驗證清單安全邊界 | 與 `opsx-propose-guide` §5 相同：任何步驟不得執行會印出秘密值的指令，確認秘密存在時只列檔名；不得呼叫付費外部服務；確實需要真實付費服務時如實標示並註明成本與副作用；E2E reviewer 只在使用者核可的範圍內執行，否則留給人工 | §4 |
+| E28 | 產物格式 | 請使用者執行正式環境腳本 | 清單項目要使用者執行會改正式環境的腳本時，先寫它改什麼、為什麼，再給指令 | §4 |
+| E25 | 硬規則 | 驗證清單安全邊界 | 任何步驟不得執行會印出秘密值的指令，確認秘密存在時只列檔名；不得呼叫付費外部服務；確實需要真實付費服務時如實標示並註明成本與副作用；E2E reviewer 只可呼叫專案規範或使用者事先列出的付費端點，其餘為人工驗收；完整規則見 `e2e-review` Boundaries；不再寫「與 `opsx-propose-guide` §5 相同」 | §4 |
 | E20 | 產物格式 | 清單雙軌交付 | 寫入 `tasks.md` 尾端固定段落（例如 `## Developer verification`），並在回覆中直接告知使用者以便當場確認或調整；由協調者委派時改放在回傳結果中，由委派者呈現給使用者；兩軌都不可省 | §4 |
 | E21 | 邊界條件 | 每個 change 各自一份 | 每個 change 保有自己的清單；跨 change 或跨 run 的彙整屬協調流程，不屬本 skill | §4 |
 | E22 | 硬規則 | 誠實回報完成 | 單元測試失敗或有 task 未完成時，不得勾選 task／節或宣稱完成；測試失敗或略過步驟要直說並附實際失敗輸出；勾選代表「已驗證」 | §5 |
@@ -54,6 +55,8 @@
 - 章節編號：Test changes (anti-cheat) 與 Amendment rounds 是未編號的二級標題，插在 §2 與 §3 之間；交叉引用以標題名稱進行，可對上。
 
 ## 4. 與前版差異
+
+- 1.6（2026-12-08）：正式環境腳本的說明順序與付費端點（來源：manager run 2026-12-08-e2e-boundaries `requirements-comparison.md` E1、E6、D1；審查分類 `reviews/_triage.md` 第一輪 S1）。新增：E28 請使用者執行正式環境腳本。修改：E25 付費服務改為只限事先列出的端點、其餘人工驗收，引用 `e2e-review` Boundaries，不再寫與 propose guide 相同；摘要收尾步驟。
 
 對照前版對照稿（version 1.3，last_updated 2026-11-02T11:47:29）與 commit 6bccacb 的 diff。元素編號沿用。
 

@@ -4,8 +4,8 @@ description: Analyze a project (or article / plan) and distill its design into s
 disable-model-invocation: false
 metadata:
   author: Codex GPT-5, Claude Code Opus 5.5
-  version: "1.1"
-  last_updated: "2026-11-18T08:47:20"
+  version: "1.2"
+  last_updated: "2026-12-09T16:50:42"
 ---
 
 # Thought Palette Extract
@@ -23,7 +23,7 @@ Use this skill in exactly two cases:
 1. **First extraction** — the project has no library yet.
 2. **New perspective** — the same project already has a library, and the user wants a different analysis direction added as a new palette.
 
-Do not re-run it to revise an existing library. Edits to element text, scores, and cats happen in the tool, and the tool saves them back to the library file. Merging a re-run into an existing library only adds what is missing; it never updates existing scores (see section 6 of [SCHEMA.md](SCHEMA.md)). Relations cannot be revised yet: the tool does not display or edit them until its relation-line feature arrives, and a merge never updates an existing palette's relations.
+Do not re-run it to revise an existing library. Edits to element text, scores, and cats happen in the tool, and the tool saves them back to the library file. Merging a re-run into an existing library only adds what is missing; it never updates existing scores (see section 6 of [SCHEMA.md](SCHEMA.md)). Relations cannot be revised either: the tool draws them on each palette's ring chart but offers no way to edit them, and merging into an existing palette only adds the relation pairs that palette lacks, never changing an existing pair's values, so re-running this skill cannot revise existing relations.
 
 ## Core mapping
 
@@ -40,7 +40,7 @@ Every palette references elements from the **same** library. Storage is the sing
 
 ## Process
 
-When the user or the delegating agent has already named the direction(s), ask the step 2 and step 3 questions that remain — how to split the palettes, their names, the output location — right away, while step 1's investigation runs; do not wait for step 1 to finish.
+When the user or the delegating agent has already named the direction(s), ask the step 2 and step 3 questions that remain — how to split the palettes, their names, the output location — alongside step 1 when the host allows it: when the host can run step 1 in a background sub-agent (for example a background `Explore`), start it and ask right away; when it cannot, ask first, then investigate.
 
 ### 1. Understand the target
 
@@ -50,7 +50,7 @@ Use the `Explore` subagent for broad codebase sweeps when the project is large.
 
 ### 2. Ask which directions to extract
 
-Ask the user which extraction direction(s) to use — one palette per direction. Use the question tool if available, otherwise ask in plain text. Allow multiple selections, let the user write their own direction, or discuss to converge on the best fit.
+Ask the user which extraction direction(s) to use — one palette per direction. Ask in plain text in the conversation. Confirm how the palettes are split and what they are called at the same time. Allow multiple selections, let the user write their own direction, or discuss to converge on the best fit.
 
 - **Default-selected: Core value** (`kind: value`) — extract the *value itself*, not code tidiness. E.g. for a loyalty-points coupon app: user experience, features, merchant operation, maintainability — *service & usage* value. For a game design doc: art, audio, core loop, UI/UX — *concept & design* value.
 - Architectural health & feature completeness (`kind: health`) — an engineering-oriented view: layering cleanliness, over-abstraction, front/back and API integration, dead/deprecated methods left uncleaned, unfinished features. Categorize by architectural layer and major feature; **do not over-fragment**.
@@ -92,10 +92,10 @@ The script derives all ids and `index` fields, injects the protected cats (`未�
 
 ### 6. Hand off
 
-Tell the user the output path and a short summary (library, palettes, cat counts, relation counts, notable scores from the assembler report), then how to bring it into the tool. Both commands below are in the **檔案** menu — the title bar menu in the web build, the native menu in the Electron build — and in the command palette (Ctrl+Shift+P) as **檔案: 開啟檔案…** and **檔案: 合併檔案到庫…**.
+Tell the user the output path and a short summary (library, palettes, cat counts, relation counts, notable scores from the assembler report), then how to bring it into the tool. Both commands below are in the **檔案** menu — the title bar menu in the web build, the native menu in the Electron build — and in the tool's command palette (命令選擇區, Ctrl+Shift+P or F1) as **檔案: 開啟檔案…** and **檔案: 合併檔案到庫…**.
 
 - **First extraction:** in the tool, choose **開啟檔案…** (Ctrl+O) or drag the file into the window. A file holding one library becomes linked to it: later edits in the tool, saved with Ctrl+S, are written back to the same file.
 - **New perspective:** in the tool, choose **合併檔案到庫…**, select the perspective file, tick every item in it, and pick the mode **自動識別與融合**. Do not keep the dialog's default **自動識別與覆蓋**: it replaces each ticked storage cat wholesale, dropping elements the old palettes still use. Merging only adds missing palettes, cats, and elements and keeps existing scores; if that library is linked to a file, the file is updated too. Do not open the perspective file with 開啟檔案…: it carries the same library id, so the tool asks whether to switch, replace, or open it as a new library, and replacing would overwrite the existing library.
-- Relations are stored in the file, but the tool does not display them yet.
+- The tool draws relations as lines between the cats on each palette's ring chart, their thickness following the aggregated weight.
 
 **Optional — direct delivery over MCP.** When the user runs the Electron build and the agent is connected to its MCP server, you may call `importJson` with `mode: "merge"`, `libraries` set to the output file's `libraries`, and `selection: {}` instead. The empty `selection` object limits the import to the items in the file; without it, the call saves every library's unsaved edits, closes all tabs, and writes back every linked file. A new library id adds a new library, which is not linked to any file — tell the user to use **另存新檔…** if they want it linked. An existing library id is merged, and if that library is linked, its file is updated. File delivery stays the default.

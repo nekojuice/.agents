@@ -76,7 +76,7 @@ Palettes and relations may reference an element by its draft id with or without 
 - The base file must hold exactly one library (either file shape in section 6); otherwise ERROR.
 - Reused elements must still be listed in the draft's `elements`, with their existing ids; a palette reference to an id not in `elements` is an orphan ERROR.
 - The output keeps the base library's id and name; elements matching base elements reuse their ids and stay in their exact base storage cat (a different draft `storage_cat` is a WARNING), and the base text wins (a different draft `text` is a WARNING). A new element whose text equals a base element's text is a WARNING: reuse that id instead.
-- A new palette whose id already exists in the base is a WARNING: merging would add its cats into that palette and keep that palette's metadata.
+- A new palette whose id already exists in the base is a WARNING: merging would add its cats into that palette and keep that palette's metadata, adding only the relation pairs that palette lacks.
 - Writing the output over the base file is an ERROR (the comparison follows links and ignores case on Windows).
 
 ### Output path
@@ -95,11 +95,11 @@ Score consistently; the tool computes `cat total = cat_base + cat_factor × Σ(e
 
 Negative-score column (tool-side): for each element `term = base + factor × val`; only `term < 0` terms sum into the cat's negative score. This is why a negative `base` double-counts across every element — another reason to avoid it.
 
-The assembler report lists, under each palette, every scored cat's element count, total, and negative score, then the palette's total (the sum of its scored cats' totals — `factor` weighs each cat's contribution to this whole) and negative total. Cat totals and negative scores use the tool's formulas; values are truncated toward zero; `未分類` is not scored and not listed. Use these numbers for the hand-off summary instead of computing them separately. The tool's statistics panel shows the cat totals, negative scores, and negative total, but not the palette total.
+The assembler report lists, under each palette, every scored cat's element count, total, and negative score, then the palette's total and negative total. The palette total adds up the scored cats' untruncated totals (`factor` weighs each cat's contribution to this whole) and truncates once at the end, the same way as the negative total; when a `factor` is not a whole number it can differ slightly from adding up the listed cat totals. Cat totals and negative scores use the tool's formulas; values are truncated toward zero; `未分類` is not scored and not listed. Use these numbers for the hand-off summary instead of computing them separately. The tool's statistics panel shows the cat totals, negative scores, and negative total, but not the palette total.
 
 ## 3. Color guidance (per cat `color`)
 
-Each cat gets one original `#RRGGBB` color. The palette's ring chart (the tool's palette statistics chart) draws each cat as a circle in its color; once the tool's relation-line feature arrives, lines between the circles will be drawn from element relations (section 5). Future versions will do further score math and color mixing on that chart, so pick colors that carry meaning now.
+Each cat gets one original `#RRGGBB` color. The palette's ring chart (the tool's palette statistics chart) draws each cat as a circle in its color; the lines between the circles are aggregated from element relations (section 5). Future versions will do further score math and color mixing on that chart, so pick colors that carry meaning now.
 
 - **Hue = semantic proximity.** Semantically close cats take **nearby hues** on the color wheel; distant concepts take distant hues. (E.g. "merchant operation UX" and "in-app store features" are close → similar hue; "user point accumulation" is farther → different hue.)
 - **Spread evenly.** Across a palette's cats, distribute hues around the wheel so they stay visually distinguishable — avoid clustering everything into one region.
@@ -133,7 +133,7 @@ Practical method: cluster cats into semantic groups, allocate each group a hue b
 | `health` | convention consistency (naming, error-handling patterns, directory structure, terminology aligned across code/docs/UI), developer experience (one-command build/lint/test, environment setup, CI, git hygiene), observability / logging, license & governance (LICENSE, contribution guide, roadmap) |
 | any | security / privacy baseline (secret management, input-validation conventions) |
 
-**Promotion rule:** if a cross-cutting concern is the *main axis* of the palette or the project (e.g. documentation health for a documentation tool), promote it to a named cat instead — `通用` holds what is important overall but not any palette's headline. Decide this **per palette**: the same storage element may sit in `通用` in one palette and in a promoted named cat in another, with a different `val` in each, because placement and score belong to the palette's reference, not to the element.
+**Promotion rule:** if a cross-cutting concern is the *main axis* of the palette or the project (e.g. documentation health for a documentation tool), promote it to a named cat instead — `通用` holds what is important overall but not any palette's headline. Decide this **per palette**: the same storage element may sit in `通用` in one palette and in a promoted named cat in another, and may carry a different `val` in each, because placement and score belong to the palette's reference, not to the element.
 
 **Scoring:** keep `通用`'s `factor` at 1 (and `base` at 0) unless the user asks otherwise. Its color is fixed pure white by the assembler.
 
@@ -162,9 +162,9 @@ A relation links two elements **within one palette**: how important the two are 
 - ERROR: an end is not referenced by this palette; `a` equals `b`; the same pair appears twice (in either order); `ab` or `ba` is not an integer 0..5; both are 0; `kind` is not one of the three markers.
 - WARNING: a palette has more relations than twice the number of elements it references.
 
-**Where they go:** the palette's `metadata.relations` (each `a`/`b` resolved to the final element id), plus `metadata.relations_version: 1`. A palette without relations gets neither key. Write relations only in the palette's `relations` array; a draft that puts `relations` or `relations_version` into a palette's `metadata` gets a WARNING and those keys are dropped.
+**Where they go:** the palette's `metadata.relations` (each `a`/`b` resolved to the final element id), plus `metadata.relations_version: 1`. A palette without relations gets neither key. A library the tool has saved may hold a palette with an empty `relations` array, which means the same as having no relations. Write relations only in the palette's `relations` array; a draft that puts `relations` or `relations_version` into a palette's `metadata` gets a WARNING and those keys are dropped.
 
-**Current tool behavior:** the tool keeps `metadata` as is when opening, saving, writing back, and exporting, but does not display or edit relations yet. Deleting an element does not remove its relations. Merging into an existing palette keeps that palette's metadata, so new relations for an existing palette are not merged in; a new perspective's palette is new and keeps its relations.
+**Current tool behavior:** the tool keeps `metadata` as is when opening, saving, writing back, and exporting. Two operations change relations. Deleting an element removes every relation that points to it, in every palette. Merging into an existing palette with the same id through 自動識別與融合 adds the relation pairs that palette lacks (matched by pair, in either order) and leaves existing pairs unchanged; when the two sides have different `relations_version` values, relations are not merged. The tool draws relations but cannot edit them. A new perspective's palette is new and keeps its relations.
 
 ## 6. Tool data model (what the assembler outputs; for reference)
 
@@ -188,7 +188,8 @@ PaletteRef   { ele_id, val, index }                                 // reference
 Hidden constraints the assembler handles for you:
 
 - **Ids decide identity.** Opening a file checks `storage_id` to tell whether the library is already open. Merging matches `storage_id`, `pal_id`, `cat_id`, and `ele_id`; names play no part. This is why the assembler derives stable ids (section 1).
-- **Merging only adds.** The merge mode adds palettes, cats, and elements that are missing; existing ones win, so a merge never updates an existing element's `val`, a cat's `base` / `factor` / `color`, or a palette's metadata.
+- **Merging only adds.** The merge mode adds palettes, cats, and elements that are missing; existing ones win, so a merge never updates an existing element's `val`, a cat's `base` / `factor` / `color`, or a palette's metadata. The one exception is relations: an existing palette gains the relation pairs it lacks (section 5).
 - **Protected cats must exist.** The app's delete/uncategorize logic requires a `未分類` cat; the assembler always injects `未分類` and `通用` into storage and every palette.
 - `未分類` is never scored/charted. `通用` is pinned to 12 o'clock on the ring chart; other cats follow the palette's array order clockwise (so cat order in the draft matters for chart layout).
-- **Palette metadata** holds `kind`, `cat_groups` (`group` hints keyed by cat id), `relations`, and `relations_version`. The tool does not read these fields yet.
+- **Palette metadata** holds `kind`, `cat_groups` (`group` hints keyed by cat id), `relations`, and `relations_version`. The tool reads `relations` and `relations_version`; it does not read `kind` or `cat_groups` and keeps them as they are.
+- **Compatibility.** The tool only adds optional fields to this format, so files the assembler writes keep opening, saving, and writing back. When a `--base` library carries fields this document does not list, the assembler ignores them and the tool keeps them when merging.

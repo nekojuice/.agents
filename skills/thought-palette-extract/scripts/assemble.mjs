@@ -204,7 +204,7 @@ function main(argv) {
     const palId = p.id || `pal-${slugify(pname)}`
     if (palIds.has(palId)) errors.push(`palettes '${palIds.get(palId)}' and '${pname}' resolve to the same pal_id '${palId}'; set an explicit id`)
     else palIds.set(palId, pname)
-    if (basePalIds.has(palId)) warnings.push(`palette '${pname}' id '${palId}' already exists in the base library; merging adds its cats into that palette and keeps its metadata`)
+    if (basePalIds.has(palId)) warnings.push(`palette '${pname}' id '${palId}' already exists in the base library; merging adds its cats into that palette and keeps its metadata, adding only the relation pairs it lacks`)
     const palKey = palId.replace(/^pal-/, '')
 
     const uCat = { cat_id: `pcat-${palKey}-u`, cat_name: '未分類', cat_base: 0, cat_factor: 1, cat_ele: [] }
@@ -366,7 +366,7 @@ function report(errors, warnings, lib, info) {
         const s = catScores(c)
         totalFloat += s.totalRaw
         negFloat += s.negativeRaw
-        console.log(`  cat '${c.cat_name}': ${c.cat_ele.length} elements, total ${Math.trunc(s.totalRaw)}, negative ${Math.trunc(s.negativeRaw)}`)
+        console.log(`  cat '${c.cat_name}': ${c.cat_ele.length} element(s), total ${Math.trunc(s.totalRaw)}, negative ${Math.trunc(s.negativeRaw)}`)
       }
       console.log(`  palette total: ${Math.trunc(totalFloat)}, negative total: ${Math.trunc(negFloat)}`)
     })

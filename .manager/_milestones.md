@@ -34,7 +34,7 @@ Updated: 2026-12-09
 | skill 回饋迴圈 | ✅ | ✅ | ✅ | 🟡 | skill-feedback-notes 1.0 已建立並沖入，待試用 |
 | 工作時長與工作強度評估 | ✅ | ✅ | ✅ | 🟡 | work-effort-eval 1.0 已 commit 並沖入，待試用 |
 | 教學寫法回饋 | ✅ | ✅ | ✅ | 🟡 | doc-general-guide 1.3、doc-tutorial-guide 1.1、doc-user-guide 1.3、orchestrator-pm 1.9 已 commit 並沖入，待試用 |
-| 資安分析 | ✅ | ✅ | ✅ | 🟡 | security-analysis 1.0、1.1 各試用一次；1.2 依回饋修訂，已 commit（e5af7ee、e35bd20）並沖入，待試用 |
+| 資安分析 | ✅ | ✅ | ✅ | 🟡 | security-analysis 1.0、1.1 各試用一次；1.2、1.3 依回饋修訂，已 commit（e5af7ee、e35bd20、dda6fdd）並沖入，待試用 |
 | 交付資料夾規範 | ✅ | ✅ | ✅ | 🟡 | deliverables-guide 1.0 與四個 orchestrator 引用已 commit（38fdb23）並沖入，待試用 |
 | 出處與自決揭露 | ✅ | ✅ | ✅ | 🟡 | orchestrator-factory 1.18、orchestrator-pm 1.11、discuss-first 1.4、change-review-request 1.3 已 commit（ad88b87）並沖入，待試用 |
 | E2E 邊界 | ✅ | ✅ | ✅ | 🟡 | e2e-review 1.4、opsx-propose-guide 1.8、opsx-apply-guide 1.6 已 commit（ad88b87）並沖入，待試用 |
@@ -54,7 +54,7 @@ Updated: 2026-12-09
 | SK-EF | 實作 | M7 | verifying | run 2026-11-18-skill-expression-and-effort；`changes/_index-effort.md`、`reviews/_triage-effort.md` |
 | SK-FN | 實作 | M7 | verifying | run 2026-11-04-next-skill-evolution；`changes/_index-skill-feedback-loop.md`、`reviews/_triage-skill-feedback-loop.md` |
 | SK-TG | 實作 | M7 | verifying | run 2026-11-30-tutorial-gui-console-feedback；`changes/_index.md`、`reviews/_triage.md` |
-| SK-SA | 實作 | M7 | verifying | run 2026-12-02-security-risk-analysis-skill、2026-12-03-security-analysis-incident-feedback、2026-12-08-security-analysis-report-feedback；`changes/_index.md`、`reviews/_triage.md` |
+| SK-SA | 實作 | M7 | verifying | run 2026-12-02-security-risk-analysis-skill、2026-12-03-security-analysis-incident-feedback、2026-12-08-security-analysis-report-feedback、2026-12-10-security-analysis-notes-intake；`changes/_index.md`、`reviews/_triage.md` |
 | SK-DL | 實作 | M7 | verifying | run 2026-12-03-security-analysis-incident-feedback；`changes/01`–`03`、`reviews/_triage.md` 第一輪 |
 | SK-PV | 實作 | M7 | verifying | run 2026-12-08-provenance-and-self-decision；`requirements-comparison.md`、`reviews/_triage.md`、`reviews/recheck-fix-round.md` |
 | SK-EB | 實作 | M7 | verifying | run 2026-12-08-e2e-boundaries；`requirements-comparison.md`、`reviews/_triage.md` |

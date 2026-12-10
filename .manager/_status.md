@@ -21,7 +21,7 @@ M6 進行中：factory 插入 agent E2E review。2026-11-04 起第二輪實用�
 | SK-FN | initiative | skill 使用後改良的回饋迴圈（skill-feedback-notes 1.0、orchestrator-factory 1.15、orchestrator-pm 1.7） | verifying | medium | none | 已 commit（f46066e）；試用 |
 | SK-EF | initiative | 工作時長與工作強度評估（work-effort-eval 1.0、orchestrator-factory 1.16、orchestrator-pm 1.8） | verifying | medium | none | 已 commit（cf064a2）；試用 |
 | SK-TG | initiative | 文件 skill 教學寫法回饋（doc-general-guide 1.3、doc-tutorial-guide 1.1、doc-user-guide 1.3、orchestrator-pm 1.9） | verifying | medium | none | 已 commit（06fa676）；下次寫教學時試用 |
-| SK-SA | initiative | 資安分析 skill（security-analysis 1.2，風險與事件兩種模式；1.1、1.2 依使用回饋修訂，1.2 加入精簡版與急件模式） | verifying | medium | none | 1.2 已 commit（e5af7ee、e35bd20、0e177ec）；下次資安分析時試用 |
+| SK-SA | initiative | 資安分析 skill（security-analysis 1.3，風險與事件兩種模式；1.1–1.3 依使用回饋修訂，1.2 加入精簡版與急件模式，1.3 風險報告改為單一報告與定稿格式；doc-general-guide 1.4 新增修改既有文件） | verifying | medium | none | 1.3 已 commit（dda6fdd）；下次資安分析時試用 |
 | SK-DL | initiative | 交付資料夾規範（deliverables-guide 1.0，四個 orchestrator 引用） | verifying | medium | none | 已 commit（38fdb23）；下次產出交付物時試用 |
 | SK-PV | initiative | 出處與自決揭露（orchestrator-factory 1.18、orchestrator-pm 1.11、discuss-first 1.4、change-review-request 1.3） | verifying | medium | none | 已 commit（ad88b87）；下次 factory 收斂與 manager 非產品路線時試用 |
 | SK-EB | initiative | E2E 邊界（e2e-review 1.4、opsx-propose-guide 1.8、opsx-apply-guide 1.6、orchestrator-factory 1.18） | verifying | medium | none | 已 commit（ad88b87）；下次 agent E2E review 時試用 |
@@ -37,7 +37,7 @@ M6 進行中：factory 插入 agent E2E review。2026-11-04 起第二輪實用�
 - 殘留不一致未修（SK-R2；正文在各元素對照 §3）。
 - agent E2E review 只完成第一階段試用，長期穩定度待觀察。
 - SK-E2 的 e2e-review 修改尚未在實際專案重跑驗證（冒煙測試在暫存專案）。
-- SK-H、SK-DC、SK-CR、SK-PR、SK-FN、SK-EF、SK-TG、SK-DL、SK-PV、SK-EB、SK-RE、SK-RG、SK-TP 尚未試用；SK-SA 1.0、1.1 各試用一次（事件模式），1.2 尚未試用。
+- SK-H、SK-DC、SK-CR、SK-PR、SK-FN、SK-EF、SK-TG、SK-DL、SK-PV、SK-EB、SK-RE、SK-RG、SK-TP 尚未試用；SK-SA 1.0、1.1 各試用一次（事件模式），1.2 的風險模式用於一次報告改版、回饋已併入 1.3；1.3 尚未試用。
 - `change-log` 使用者要檔案時寫到工作目錄，與 `deliverables-guide` 的位置不同；未處理。
 - run `2026-12-02-security-risk-analysis-skill` 的 5 筆 skill 筆記：工作評估兩筆已在 SK-RE 處理；其餘三筆（安全相關腳本的審查配置、「好讀」拆成結構與行文、peer 回覆只存在紀錄檔）為觀察，再出現時再議。
 - need-ask-user-guide 可靠度未驗證，檢討延後（SK-NA）。

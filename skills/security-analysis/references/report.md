@@ -65,13 +65,13 @@ The reader must understand each item without reading code or opening links.
 
 ### 1.4 Severity definitions
 
-Define severity by consequence and by who can cause it, in the legend section of the report. Defaults, adjusted to the system when needed:
+Define severity by consequence and by who can cause it, in the legend section of the report. Defaults, adjusted to the system when needed; the High* row names the system's actual conditions for reaching it from the internet:
 
 | Severity | Meaning |
 | --- | --- |
-| High | An outsider, or any logged-in user, can take personal data or money, change data they should not, obtain credentials that let them log in, or control a host |
-| High* | Would be high if it can be reached from the internet, which is not yet confirmed. If it can, it is high; if only the internal network can reach it, it is medium |
-| Medium | Needs a login with a particular role in `<site name>`, or special conditions; or the damage is limited; or it affects only whether the service is available. For example, a `<role name>` user can see more records than the role needs |
+| High | An outsider, or any logged-in user, can take personal data or money, change other people's or the system's data, obtain credentials that let them log in, or control a host. Credentials for a non-production environment are graded by what that environment allows, and the item says which environment they log in to |
+| High* | Would be high if it can be reached from the internet, which is not yet confirmed. If it can, it is high; if only the internal network can reach it, it is medium. It can be reached from the internet only when `<allowlist>` lists the path and `<feature switch>` is on |
+| Medium | Needs a login with a particular role in `<site name>`, or special conditions; or the damage is limited; or users can change only their own data; or it affects only whether the service is available. For example, a `<role name>` user can see more records than the role needs |
 | Low | Hard to exploit, or the impact is small; for example, an error page shows the software version |
 | Informational | No direct risk; a good-practice improvement |
 
@@ -119,12 +119,12 @@ Risk report sections (template: `assets/risk-report.template.md`), after the ope
 
 ### 2.1 Conclusions
 
-- The first sentence states how the items were chosen, for example "These are the items with the greatest impact; every other item is in the summary table by severity."
 - Four parts, in this order; leave out a part with nothing in it:
   1. Exploitable in production now.
   2. What can be done now, without waiting for a release.
   3. What development must finish before release.
   4. What to watch at release.
+- Each part starts with one sentence stating how its items were chosen. Every High and `High*` item whose production value is not Fixed or No such code appears in the first part, so its count can be checked against the summary table.
 - Each line starts with its severity, and lines in a part are sorted by severity. Each line says who can exploit it, how, under what precondition (for example "knows another customer's case number"), and with what consequence; it ends with the item ID.
 - Paths from the internal network and from the internet are written as separate sentences; a condition goes only on the path where it applies.
 - Each "now" line names the responsible team. Check it against the details: whether it has a side effect, and whether it actually works.
@@ -156,7 +156,7 @@ Before handing over, run:
 python -I <skill>/scripts/report_check.py <report.md>
 ```
 
-Then the readability review (SKILL.md, Deliverables) reads it.
+Then the fact check and the readability review (SKILL.md, Deliverables) read it.
 
 ## 3. Incident mode deliverables
 

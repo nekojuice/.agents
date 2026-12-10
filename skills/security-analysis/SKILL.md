@@ -16,8 +16,8 @@ description: >-
 disable-model-invocation: false
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.3"
-  last_updated: "2026-12-10T15:16:31"
+  version: "1.4"
+  last_updated: "2026-12-10T16:26:57"
 ---
 
 # security-analysis
@@ -66,7 +66,7 @@ Two things hold whatever the names. A restricted area under another name is stil
 1. Tell the user plainly that this skill is being used and in which mode.
 2. Before the gate, do only the read-only inventory the plan needs: list files and the code's top-level structure, count scan items per rule or log lines per source, read the deployment sections of READMEs, read the first and last lines of each log for its time zone and period, hash evidence files, extract archives into `inputs/`. Everything else waits for authorization; a plan field that needs more than this is marked "after authorization".
 3. Present a dispatch plan from `assets/dispatch-plan.md`: the evidence list, each worker's scope and output file, any public vulnerability lookups, and the expected head count. When the volume is small, say so and explain that the orchestrator will review it alone.
-4. Start the analysis only after the user authorizes the plan in their own words, whether workers are dispatched or the orchestrator reviews alone. The authorization covers what the plan names: the review round up to its stated head count, the incident dedupe worker, sending a batch back to be redone when coverage is incomplete, and the readability review before handover. Only new scope, or workers beyond the plan, go back to the user.
+4. Start the analysis only after the user authorizes the plan in their own words, whether workers are dispatched or the orchestrator reviews alone. The authorization covers what the plan names: the review round up to its stated head count, the incident dedupe worker, sending a batch back to be redone when coverage is incomplete, the fact check of a risk report, and the readability review before handover. Only new scope, or workers beyond the plan, go back to the user.
 
 Requirements the user adds while workers are running go into the next round. Do not interrupt or inject them into running workers.
 
@@ -144,6 +144,7 @@ The score is confidence in the verdict given, not the likelihood that a flaw or 
 - Content never carries revision marks such as "corrected on" or "added this round". In incident mode, when an earlier delivery exists, a separate section states the difference from it. A risk report has none: it shows the current full picture (`references/report.md` §1 rule 7).
 - Risk mode delivers one report, shown without verdict words, by `references/report.md` §2.
 - Follow `references/report.md` for presentation and writing. When revising a risk report, follow `doc-general-guide`, "Revising an existing document". Before handing over, run `scripts/report_check.py` on every file given out: on a risk report in full, on every other file with `--general`, which checks references to missing sections and links that leave the delivery. Fix every error, and judge each warning.
+- Fact check: risk report only, after each substantive change (items added, split, or rewritten, or conclusions rewritten) and before the readability review. Dispatch workers to check every item against the code, about 10 items per worker by default; adjust the batch when items are very long or very short. Each worker follows the fact check section of `assets/worker-brief.md` and writes to `work/fact-check-<n>-<batch>.md`. The orchestrator compares each suggested fix with the report, opens the cited `file:line` for a sample, and merges the fixes. The results stay in the work area; record the counts of Wrong, Imprecise, and Correct in the run's notes. Fixing a readability review is not a substantive change and does not start a new fact check; the sentences it rewrites go into the next fact check, or the orchestrator checks each against the code.
 - Readability review: for a risk report, before the first draft goes to the user and after each substantive rewrite; for an incident, before each round ends. Dispatch one reviewer who does not get the worker brief: only a short instruction, the explicit list of deliverable files (never `restricted/`, work files, findings, or the run's notes), and two rules: read only, and open no other path. It writes to `work/readability-<n>.md`:
   - every sentence it cannot understand on first reading;
   - every identifier or code used without a plain explanation;
@@ -151,13 +152,14 @@ The score is confidence in the verdict given, not the likelihood that a flaw or 
   - in a risk report, the conclusions line by line, each in its own words: who can exploit what, under what condition, with what consequence;
   - in a risk report, every thing called by more than one name, such as a list, endpoint, role, environment, or point in time.
 
-  The orchestrator compares that with the intended severity and consequence, rewrites what was misread or marked, and records the result in the run's notes. When the reading shows a grade that does not match the legend, it re-grades the item (`references/risk-analysis.md` §3). It unifies inconsistent names by `doc-general-guide`, "Revising an existing document". An item whose severity or consequence wording was rewritten is read once more. For a short version, and for an incident delivery's `00-urgent-notice.md`, the instruction also lists the reader questions of `references/report.md` §4.1: the reviewer looks for the answer to each in the file and lists every question without a direct answer as a must-fix. The orchestrator never does this review itself: when the host cannot dispatch workers, tell the user at handover that it was not done.
+  The orchestrator compares that with the intended severity and consequence, rewrites what was misread or marked, and records the result in the run's notes. When the reading shows a grade that does not match the legend, it re-grades the item (`references/risk-analysis.md` §3). It unifies inconsistent names by `doc-general-guide`, "Revising an existing document". An item whose severity or consequence wording was rewritten is read once more. In a risk report, that reading also covers items whose name was rewritten, and the conclusions, and nothing else. In a risk report, the orchestrator settles a severity dispute by the legend (`references/report.md` §1.4) and writes the condition into the item; the same dispute is not sent for review again. For a short version, and for an incident delivery's `00-urgent-notice.md`, the instruction also lists the reader questions of `references/report.md` §4.1: the reviewer looks for the answer to each in the file and lists every question without a direct answer as a must-fix. The orchestrator never does this review itself: when the host cannot dispatch workers, tell the user at handover that it was not done.
 - Report language follows the user. The file names in `references/report.md` are defaults; when translating them, keep the number prefixes and order.
 - **Urgent mode.** Incident mode only, for the short version only, and only when the user turns it on. It changes one thing: each finding goes into the short version as soon as it is found, without waiting for the analysis to finish. Everything else follows the short version's rules: every item carries its verdict and confidence, and every update passes the pre-handover check first. Workers report findings that need action now to `work/urgent/` before they continue (`assets/worker-brief.md`). After each update, tell the user in one line what was added and where the file is. Until the round ends, the short version is a draft updated in place; at the round end it goes through dedupe and the readability review as usual. When the user passes it on before then, that copy counts as handed over, and later updates go into the next version.
 
 ## Talking with the user
 
 - Clarify exposure words before grading. "External", "outside", or "public" may mean the internet or another internal system beyond the boundary; the severity depends on which.
+- In risk mode, severity, item numbers, whether a verified finding is included, and how the conclusions are arranged are the orchestrator's decisions; never ask the user. Ask only about an obvious ambiguity, such as the exposure words above.
 - When asked about one report, answer within that report's scope only.
 - For a yes/no question, give a one-sentence answer and at most three points first; give tables only when asked for detail.
 - When handing over a risk report, say which serious items are new this round and why the statuses fall as they do, for example that most fixes are only in development.

@@ -38,8 +38,9 @@ With many files, give one row per source with its file count and period; the Has
 - Head count: `<n>` in the first round.
 - Order: `<workers that wait for others, for example architecture after the theme axis; or "all in parallel">`
 - Review round (risk mode): up to `<n>`, covered by this authorization, only for items where the axes disagree, high-severity items from one source, and Needs confirmation items the source can settle.
+- Fact check (risk mode): about 10 items per worker, after each substantive change to the report and before the readability review; writes `work/fact-check-<n>-<batch>.md`.
 - Readability review: one reader, given only the listed deliverable files, before the first risk draft goes to the user and after each substantive rewrite, or before each incident round ends; writes `work/readability-<n>.md`.
-- Covered by this authorization without asking again: the review round up to its head count, the incident dedupe worker, redoing a batch whose coverage is incomplete, and the readability review.
+- Covered by this authorization without asking again: the review round up to its head count, the incident dedupe worker, redoing a batch whose coverage is incomplete, the fact check, and the readability review.
 - Or, when the volume is small: the orchestrator reviews it alone, because `<reason, for example the scan has few items and one reader can judge them consistently>`.
 
 Public vulnerability lookups (risk mode; leave out when none):

@@ -76,6 +76,15 @@ Scan triage table columns:
 | Scan ID | Verdict | Confidence | Severity | Reason |
 ```
 
+### Fact check
+
+When your instruction is a fact check of the report items `<item IDs>`:
+
+- Read only. Never edit the report.
+- Check against the versions the report names: `<production version>` and `<development version>`.
+- Mark every sentence of each item Wrong, Imprecise, or Correct.
+- Give the basis of every mark as `file:line`, and a suggested fix for each Wrong or Imprecise sentence.
+
 ## Incident mode
 
 Verdicts: Proven (or Proven (request) when there is a request but no response content), Inferred, No evidence, Needs confirmation.

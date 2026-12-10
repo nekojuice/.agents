@@ -4,8 +4,8 @@ description: Base and router for the family of docs written for human readers. D
 disable-model-invocation: false
 metadata:
   author: Opus 4.8, Codex GPT-5, Claude Code Opus 5.5
-  version: "1.3"
-  last_updated: "2026-11-30T14:45:20"
+  version: "1.4"
+  last_updated: "2026-12-10T15:16:31"
 ---
 
 # General Doc Authoring Guide
@@ -94,6 +94,8 @@ These rules are the default for every type; the child skill that owns a type may
     | Description `Alert when calls are denied more than 3 times in 5 minutes.` | `Alert when calls are denied too often.` |
     | Variable `expire_after_30_min` | `expire_after` |
 
+21. **Half-width space between Chinese and English.** In Chinese text, put one half-width space between a Chinese character and an adjoining English word.
+
 ## 3. Headings and naming
 
 1. **Name first.** When there is a Chinese/English name or component, put the name first and the object node after.
@@ -161,7 +163,7 @@ Each child skill inherits every rule in this guide; where they conflict, the chi
 - [ ] Headings are name-first with no status parentheses; status is marked via a callout.
 - [ ] No redundant or cross-reference parentheses; only units, notation, literal strings, and diagrams remain.
 - [ ] Code comments follow §5; end-of-line expected output is minimized; every example carries a one-line scenario comment.
-- [ ] No invented terms; one language throughout (§2.13–2.14).
+- [ ] No invented terms; one language throughout; a half-width space between Chinese and English words (§2.13–2.14, §2.21).
 - [ ] Each example value appears once (§2.15).
 - [ ] Identifying information uses placeholders or anonymous invented names; no secret values (§2.16).
 - [ ] Only operations within the team's responsibility; no approach contradicting a settled decision (§2.17–2.18).
@@ -170,3 +172,32 @@ Each child skill inherits every rule in this guide; where they conflict, the chi
 - [ ] An inventory / audit list holds inventory data only (§0.1), when writing one.
 - [ ] Every referenced command / script / path was verified against real files.
 - [ ] Any defect found was flagged, not documented as if it worked.
+- [ ] When revising: every removed section or field had each piece of its information placed; a format change was tried on one sample and reviewed by more than one reviewer; the previous version was kept before a substantive rewrite (§8.1).
+- [ ] When revising: rewritten entries or sections carry only facts checked against the source, with mismatches reported; each thing has one name (§8.2–8.3).
+
+## 8. Revising an existing document
+
+These rules apply whenever an existing document, or a draft the user has already seen, is changed. Every rewritten sentence still follows §2.
+
+### 8.1 Shortening and reformatting
+
+1. **Deletion is never the first or only means** of making a document shorter or more readable. Before removing a section or field, list every piece of information it carries and decide where each goes: kept, rewritten, moved, or removed with a reason.
+2. **Try a layout or format change on one sample entry or section first.** More than one independent reviewer reviews the sample before the change is applied to the whole document.
+3. **Keep the previous version** before a substantive rewrite of a draft the user has seen, so the user can compare.
+
+### 8.2 Workers who rewrite entries or sections
+
+A worker who rewrites entries or sections only carries over existing facts and checks each one against the source. Content that no longer matches the current state or has no basis is reported, not changed by the worker.
+
+### 8.3 One name per thing
+
+1. **The same thing always has the same name**: the same list, endpoint, role, environment, or point in time. This extends §2.13–2.14 from wording and labels to the things the document refers to. Before merging two names, confirm from the source, such as git history, that they are the same thing.
+2. **Unify names in this order:**
+   1. Get the list of inconsistent names.
+   2. Confirm the facts behind each name from the source.
+   3. Write a term map with the columns "Unify to", "Replaces", and "Note"; also list the places that must not change.
+   4. Back up the document.
+   5. One worker rewrites sentence by sentence; a word whose replacement needs judgment is never bulk-replaced.
+   6. Spot-check the diff.
+   7. Search the document to confirm no old name remains.
+   8. Run the document's checks.

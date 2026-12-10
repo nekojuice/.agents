@@ -91,11 +91,13 @@ Report date <YYYY-MM-DD>, version v<N>. Data queried at <time>. Based on <eviden
 **Confidential: not to be passed on beyond the named recipients.**
 Report date <YYYY-MM-DD>, version v<N>. Code and scans as of <date>; compared with <baseline>.
 
-<What this file covers and how it relates to the main report, in one sentence.>
+<What this file covers and how it relates to the detailed version, in one sentence.>
 
 ## At a glance
 
-| High open (red) | Medium open (yellow) | Low open (green) | P0 |
+Items not fixed in production (production value other than Fixed and No such code):
+
+| High (red) | High* (red) | Medium (yellow) | Low (green) |
 | --- | --- | --- | --- |
 | <n> | <n> | <n> | <n> |
 
@@ -110,13 +112,13 @@ Report date <YYYY-MM-DD>, version v<N>. Code and scans as of <date>; compared wi
 
 ## Actions
 
-| Action | Status | Urgency | Who |
+| Action | Status | Severity | Who |
 | --- | --- | --- | --- |
-| <action> | <done / in progress / to do> | <P0–P3> | <team> |
+| <action> | <done / in progress / to do> | <High / High* / Medium / Low> | <team> |
 
 ## Where the evidence is
 
-| Question | Section of the main report |
+| Question | Section of the detailed version |
 | --- | --- |
 | <question> | <section> |
 ```

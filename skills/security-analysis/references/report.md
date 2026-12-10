@@ -4,64 +4,58 @@ Presentation rules shared by both modes, then the detailed version's file set fo
 
 ## 1. Shared rules
 
-Rules 1, 6, 7, 9, and 10 apply to every deliverable in both modes. Rules 2–5 and 8 apply to deliverables that list items with a fix status: the risk main report and production report. Incident deliverables have no fix status; their items follow §3. The writing rules in §1.3 apply to every deliverable in both modes. The short version follows §4.
+Rules 1, 6, 7, 9, and 10 apply to every deliverable in both modes. Rules 2–5 and 8 apply to deliverables that list items with a fix status: the risk report. Incident deliverables have no fix status; their items follow §3. The writing rules in §1.3 apply to every deliverable in both modes. The short version follows §4.
 
-1. **One screen of conclusions first.** Scope in one line; the risk or impact summary; a short list of what to do first (about six items at most). A reader who stops here knows how serious it is and what to do.
-2. **One status legend.** Fix status is shown with emoji, defined once in a legend near the top, and used the same way in the summary table and in detail headings. Fix status is separate from the verdict.
-3. **A narrow summary table.** Columns in this order: ID, status, name, severity, category, verdict with confidence, priority. The header cell `ID` stays literal in every language. There is no location column; all locations are in the details. No long text in cells.
-4. **One self-contained section per item.** Heading: status emoji, ID, severity, a dash, then the name (`### ❌ R-01 High — <name>`), so the severity shows without reading further. The name says what can happen in plain words. Under it a fixed field list (below). The section repeats severity, verdict, confidence, and status, so the reader never needs the summary table to understand it. No wide tables in details.
-5. **One file holds the items.** Do not put the same items into a parallel CSV or a second file the reader must compare with.
-6. **No process internals.** No worker names or codes, round codes, run paths, or work-file lists. The origin of an item is written as code review, scanner, or both. Work files stay in the run's notes. No sentences about the reasoning, such as "judging from …" or "after rechecking …": write the conclusion only. No reference to a section the report does not have, and no link to a file outside the delivery, such as a query script or a download path on a back-office system.
-7. **No revision marks.** Text states only the current conclusion, never "corrected on", "added this round", or inline change tags. When an earlier delivery exists, a separate section "Difference from the previous delivery" lists what changed; without one, the section is absent.
-8. **Counts come from the summary table.** Never type counts by hand; the counts in the conclusion summary (§2) are copied from the overview and the summary table and checked by hand before handover. `scripts/report_check.py` checks that the overview counts equal the table. The overview header is severity, the status emoji in legend order, then total; a total row is optional.
-9. **Each file states its scope first.** Each deliverable opens with its date and version line (`deliverables-guide`); the first sentence after it says what it covers and how it relates to the other files (for example: "Every item here is already fixed in development and takes effect on release; shared problems are in the main report").
+1. **One screen of conclusions first.** A reader who stops here knows how serious it is and what to do. In a risk report, the conclusions follow §2.1. In incident mode: scope in one line; the impact summary; a short list of what to do first (about six items at most).
+2. **One status legend.** Fix status is shown with emoji, defined once in a legend near the top, and used the same way in the summary table's Status column and in detail headings. The Production column and the Production and Development lines use the legend's words instead (§1.1). Fix status is separate from severity.
+3. **A narrow summary table.** Columns in this order: ID, Status (development), Name, Severity, Production, scanner severity, Confidence, Category. The header cell `ID` stays literal in every language. The scanner severity column is headed with the scanner's actual name and holds the highest severity across all scans; when the item's scan items differ, write each severity with its count, highest first (`Critical 1, High 20`); write `—` when no scan flagged it. Rows are sorted by severity, then by production value in the order not fixed, partly fixed, cannot tell, fixed, no such code, then by ID. A note under the table says why any ID is missing. There is no location column; all locations are in the details. No long text in cells.
+4. **One self-contained section per item.** Heading: status emoji, ID, severity, a dash, then the name (`### ❌ R-01 High — <name>`), so the severity shows without reading further. The name says what can happen in plain words. Under it the fixed fields of §2.2. The section repeats confidence and both versions' status, so the reader never needs the summary table to understand it. The only tables in details are the evidence table and the scanner table.
+5. **One file holds the items.** Production and development sit side by side in the same report. Do not put the same items into a parallel CSV or a second file the reader must compare with.
+6. **No process internals.** No worker names or codes, round codes, run paths, or work-file lists. Work files stay in the run's notes. No sentences about the reasoning, such as "judging from …" or "after rechecking …": write the conclusion only. No reference to a section the report does not have, and no link to a file outside the delivery, such as a query script or a download path on an internal system.
+7. **No revision marks.** Text states only the current conclusion, never "corrected on", "added this round", or inline change tags. In incident mode, when an earlier delivery exists, the README states the difference from it (§3). A risk report has no difference section: it shows the current full picture, and the note under its summary table says why IDs are missing.
+8. **Counts come from the summary table.** Never type counts by hand. A risk report shows counts only in its overview, computed from the summary table; `scripts/report_check.py` checks that they are equal. The overview header is severity, the status emoji in legend order, then total; a total row is optional.
+9. **Each file states its scope first.** Each deliverable opens with its date and version line (`deliverables-guide`); the first sentence after it says what it covers. In a risk report that sentence states the scope only, for example "This report lists the security risks of `<project name>` in production and development and their fix status."; the versions go in its Scope section. Every other file also says how it relates to the other files of the delivery.
 10. **No secret values, no real personal data** outside the restricted folder. In the detailed version, real identifiers appear as simple aliases such as "Case 01", never as hash tags (SKILL.md, Sensitive data). In the short version, personal data is partly masked by §1.5, and secret values never appear. IP addresses are shown in full in every version. A `file:line` locates evidence for whoever holds it; it is not a link the reader must open.
 
 ### 1.1 Status legend
 
 | Emoji | Meaning |
 | --- | --- |
-| ✅ | Fixed and released to production |
-| 🛠️ | Fixed but not yet released |
+| ✅ | Fixed |
+| 🛠️ | Fixed in development, not yet in production |
 | 🟡 | Partly fixed |
 | ❌ | Not fixed |
 | ⏸️ | Feature not released yet |
-| ❓ | Fix status needs confirmation |
+| ❓ | Cannot tell |
 
-Write the legend in the report's language. List only the emoji the report uses, and use no emoji outside this set.
+Write the legend in the report's language. List only the emoji the report uses, and use no emoji outside this set. The Status column and the Development line show the development status (`references/risk-analysis.md` §6). The Production column and the two value lines use words, not emoji: Not fixed, Partly fixed, Cannot tell, Fixed, or No such code when production does not have the feature (`references/risk-analysis.md` §5.2); the Development line may also be Feature not released yet.
 
 ### 1.2 Item fields
 
+A risk report item follows §2.2. An incident item that needs a field list (§3) uses these fields, in this order:
+
 | Field | Content |
 | --- | --- |
-| Severity | High, High* (conditional, see the risk reference), Medium, Low, Informational; with the reason when it differs from the scanner |
 | Verdict | The mode's verdict label |
 | Confidence | 0–100 and the reason |
 | Scenario | One plain sentence that adds what the name leaves out: who, under what condition, and how. It does not repeat the name. Name "Anyone logged in can download other customers' files"; scenario "A logged-in customer changes the file number in the download address and receives another customer's file" |
 | Evidence | What the code, configuration, or log shows, in words, then the key `file:line`; no secret values |
 | Recommended action | First one plain sentence on what to do; then the setting or code to change and the suggested value, who does what where |
-| Action type | Code change, configuration, deployment or operations, process or policy, accept the risk |
-| Priority | P0 act now: exploitable in production and not fixed there; P1 fix in the next release; P2 schedule; P3 when convenient. The orchestrator sets it at consolidation; when it differs from what the severity suggests, give the reason |
-| Production | The production filter result (`references/risk-analysis.md` §5.2), risk mode only |
 | Location | Every location as `file:line`; with more than about five, first say how many and that they follow the same pattern |
-| Origin | Code review, scanner, or both |
-| Scan items | The scanner's own identifiers of the scan items merged into this item (result ID, or rule plus `file:line`), so a reader holding the scan report can find them; omit when the origin is code review only |
-| Reference | At most one link; omit when there is none |
-| User feedback | What the user said about this item; omit when there is none |
-
-Fields follow the order of this table. Keep the first three fields as severity, verdict, confidence, and scenario fourth. Write each value's word or number first (`High, reason`; `Confirmed`; `90, reason`), without bold or code formatting. `scripts/report_check.py` compares them with the summary table, whose verdict cell is written `Confirmed (90)`.
 
 ### 1.3 Writing
 
 The reader must understand each item without reading code or opening links.
 
-1. **Plain words before identifiers.** A method, class, endpoint, file, scanner rule, weakness category number, or vulnerability ID never stands alone as an explanation. First say in plain words what the system does, then give the identifier where the reader needs to find it. Identifiers belong in Evidence, Location, Scan items, and the second half of Recommended action; the name, category, and scenario read without them.
-2. **Few references.** An item is understood without opening any link. At most one link per item, in its Reference field.
-3. **Evidence in words.** Describe what the code or log shows, then cite the key `file:line`, a few at most; the full list is in Location. Quote code only when a few lines show the flaw directly.
-4. **One main fact per sentence.** At most one condition, placed first: "Only staff logged in to the back office can …". No inserted parentheses and no double negatives. The scenario is the one sentence allowed to combine who, condition, action, and consequence. The fixed parentheses for original timestamps, confidence, and verdict labels are not insertions.
-5. **Standard terms, explained where used.** Use widely used industry names, and keep them out of the name and the scenario. When a term appears in an item, add one plain sentence saying what it means the first time it appears in that item, so each item stands alone. No glossary section.
-6. **Codes are explained in the deliverable.** Every code the reader meets, such as priorities P0–P3, confidence scores, or victim levels L1–L5, is explained in one line in the legend or the README.
+1. **Plain words before identifiers.** A method, class, endpoint, file, scanner rule, weakness category number, or vulnerability ID never stands alone as an explanation. First say in plain words what the system does, then give the identifier where the reader needs to find it. Identifiers belong in evidence, locations, scanner tables, and the second half of a recommended action; the name, category, problem, and scenario read without them.
+2. **Few references.** An item is understood without opening any link. A risk report item has no links; other items have at most one.
+3. **Evidence in words.** Describe what the code or log shows, then cite the key `file:line`, a few at most; the full list is in Location, or in a risk report's evidence table. Quote code only when a few lines show the flaw directly.
+4. **One main fact per sentence.** At most one condition, placed first: "Only users logged in to `<site name>` can …". No inserted parentheses and no double negatives. A scenario, and a line of a risk report's conclusions, may combine who, condition, action, and consequence. The fixed parentheses for original timestamps, confidence, and verdict labels are not insertions.
+5. **Standard terms, explained where used.** Use widely used industry names, and keep them out of the name and the scenario. When a term appears in an item, add one plain sentence of its own saying what it means the first time it appears in that item, so each item stands alone. A risk report also ends with a Terms section (§2) listing only security and process terms a reader may not know, never code identifiers. Other deliverables have no glossary section.
+6. **Codes are explained in the deliverable.** Every code the reader meets, such as confidence scores, the `High*` mark, priorities P0–P3, or victim levels L1–L5, is explained in one line in the legend or the README.
 7. **One language.** Fixed labels (verdicts, severities, field names) use one consistent set of words in the report's language.
+8. **Document rules (risk report).** A risk report also follows `doc-general-guide` §2.6 (one-line scope), §2.11 (no design rationale), §2.13 (no invented terms: sites and services keep the project's actual names), §2.14 (single language; product names not translated), and §2.21 (half-width space between Chinese and English); revise it by its §8. Its rules for commands and screen steps do not apply.
+9. **Copy IDs and versions (risk report).** Vulnerability IDs and version numbers are copied from the evidence file, never typed from memory.
 
 | Instead of | Write |
 | --- | --- |
@@ -76,12 +70,12 @@ Define severity by consequence and by who can cause it, in the legend section of
 | Severity | Meaning |
 | --- | --- |
 | High | An outsider, or any logged-in user, can take personal data or money, change data they should not, obtain credentials that let them log in, or control a host |
-| High* | Would be high, but whether it can be reached from outside is not yet confirmed |
-| Medium | Needs a staff login or special conditions, or the damage is limited; for example, a staff member can see more records than their role needs |
+| High* | Would be high if it can be reached from the internet, which is not yet confirmed. If it can, it is high; if only the internal network can reach it, it is medium |
+| Medium | Needs a login with a particular role in `<site name>`, or special conditions; or the damage is limited; or it affects only whether the service is available. For example, a `<role name>` user can see more records than the role needs |
 | Low | Hard to exploit, or the impact is small; for example, an error page shows the software version |
 | Informational | No direct risk; a good-practice improvement |
 
-An item's severity is the assessment before any fix; its status shows whether it is fixed.
+An item's severity is the assessment before any fix; its status shows whether it is fixed. When the gaps in the two versions differ in severity, the item takes the higher.
 
 ### 1.5 Partial masking (short version)
 
@@ -106,21 +100,55 @@ Each delivery is a version folder under `deliverables/` per `deliverables-guide`
 
 | File | Content | When |
 | --- | --- | --- |
-| Main report | All items except those that belong only in the production report, with development as the baseline; status and placement follow `references/risk-analysis.md` §6, and each item's Production field shows where it applies | Always |
-| Production report | Only items present in production but already fixed in development; no overlap with the main report. Same structure as the main report, sections 1–5 and 7; its first sentence says every item is already fixed in development and takes effect on release | When production differs from development |
+| Risk report | Every item, with production and development side by side; each version is named by commit or tag, whether the two are separate branches or tags on one branch | Always |
+| Topic report | One self-contained file on a platform or host advisory (`references/risk-analysis.md` §5.6) | Only when the user asks |
 | Architecture column | `references/risk-analysis.md` §7 | Only when the user asks |
 | Short version | §4 | When the user chooses it, or has not chosen a version |
 
-Main report sections (template: `assets/risk-report.template.md`):
+Risk report sections (template: `assets/risk-report.template.md`), after the opening scope sentence (rule 9):
 
-1. Conclusions: scope; risk summary, whose first sentence gives, per severity, how many items are not yet fixed in production (every status except ✅) and how many are P0, and whose second sentence states the worst consequence in plain words; top-priority list.
-2. Legend and premises: status legend, severity definitions (§1.4), priority definitions, the meaning of the confidence score in one line, the line-number rule (`file:line` counted by LF only), versions compared, environment premises the user stated and the items they affect.
-3. Overview: counts by severity and status, taken from the summary table.
-4. Summary table.
-5. Details: one section per item, in the same order as the summary table: priority, then severity. IDs are assigned in this order at the first delivery and never renumbered afterwards; new items take the next free number, and items that no longer hold are listed as removed in the difference section. Items marked Needs confirmation are collected again at the end of the details as a list of what is missing and who can confirm, citing item IDs.
-6. Scanner reconciliation: verdict counts by scanner severity and by rule; dependency results grouped; libraries the scanner cannot see. Which scan items went into which report item is in each item's Scan items field.
-7. Limits: what was not covered and why.
-8. Difference from the previous delivery, only when one exists.
+1. Conclusions (§2.1).
+2. Scope: repositories; the production and development versions, each as branch or tag plus commit; the scans and the version each scanned; what is out of scope.
+3. Legend and premises: status legend (§1.1), the `[Development Only]` tag, severity definitions (§1.4), the meaning of confidence in one line (how certain the risk judgment is, independent of fix status), a table of the detail fields that names the version behind each field and states the line-number rule (`file:line` counted by LF only), environment premises the user stated and the items they affect.
+4. Overview: counts by severity and development status, taken from the summary table.
+5. Summary table (rule 3).
+6. Details: one section per item, in the same order as the summary table (§2.2). IDs are assigned in this order at the first delivery and never renumbered afterwards; new items take the next free number. The last subsection, To confirm, lists what is missing and who can confirm it, citing item IDs: every ❓ item, every `High*` item, and every item whose impact the evidence cannot settle.
+7. Scanner comparison: verdict counts by scanner severity and by rule; dependency results grouped. The last subsection, Front-end libraries, lists the libraries the scanner cannot see and the result of the lookup (`references/risk-analysis.md` §5.5). Verdict words appear only in this section.
+8. Limitations: what was not covered and why.
+9. Terms (§1.3 rule 5).
+
+### 2.1 Conclusions
+
+- The first sentence states how the items were chosen, for example "These are the items with the greatest impact; every other item is in the summary table by severity."
+- Four parts, in this order; leave out a part with nothing in it:
+  1. Exploitable in production now.
+  2. What can be done now, without waiting for a release.
+  3. What development must finish before release.
+  4. What to watch at release.
+- Each line starts with its severity, and lines in a part are sorted by severity. Each line says who can exploit it, how, under what precondition (for example "knows another customer's case number"), and with what consequence; it ends with the item ID.
+- Paths from the internal network and from the internet are written as separate sentences; a condition goes only on the path where it applies.
+- Each "now" line names the responsible team. Check it against the details: whether it has a side effect, and whether it actually works.
+- Use the same words as the details. No counts: they are in the overview.
+
+### 2.2 Details
+
+- Heading: `### <status> <ID> <severity> — <name>`. An item found only in development starts its name with the tag `[Development Only]`, in the heading and in the summary table.
+- Then four lines, each holding only its value, with no explanation after it:
+
+| Line | Value |
+| --- | --- |
+| Confidence | 0–100, as in the summary table |
+| Confidence basis | What the judgment rests on: what was traced, and what is not confirmed |
+| Production | As in the summary table's Production column |
+| Development | The word for the development status (§1.1); with the fixing commits when fixed or partly fixed |
+
+- Then these parts, in this order. Leave out any part with nothing in it.
+  - **Problem.** What can happen, to whom, and how, in plain words. When the two versions differ, one bullet each.
+  - **Remaining gap in development.** Partly fixed items only.
+  - **Recommended actions.** One plain sentence on what to do first, then who does what where; give the full path of each setting operations must check. Write only what development still has to do and what other teams must do. A fix that only needs the fixed version released gets no step, except that commits which must be released together are named. No marks such as "not yet assessed by development".
+  - **Evidence table.** Columns Version (Production, Development, or Both), What was seen, File, Line. State the path prefix all rows share above the table and leave it out of the File cells.
+  - **Scanner table.** Headed with the scanner's name; columns Scan, Scanned version, Rule, scanner severity, Count. A scan that did not flag the item shows `—` and 0. When a later scan stops flagging it, say why, or write "Reason not checked; this does not mean fixed."
+- A risk report shows no verdict, priority, action type, or reason for the severity. The scanner's own result IDs stay in the work files, where they can point whoever holds the scan report to the original.
 
 Before handing over, run:
 
@@ -187,11 +215,11 @@ Risk mode:
 
 1. Top: a confidentiality mark, then one line with the report date, the time the data was queried, the evidence it rests on, and the baseline it is compared with.
 2. First screen, in this order: status cards colored red, yellow, or green (colors only, no emoji, so they are not confused with the status legend), one paragraph of conclusion, the reader-question table, and immediate actions.
-3. Status cards show counts: incident mode, affected records, people, changed data, and actions done; risk mode, open items per severity and P0.
+3. Status cards show counts: incident mode, affected records, people, changed data, and actions done; risk mode, items not fixed in production (production value other than Fixed and No such code) per severity, with High* apart from High.
 4. Reader-question table: one row per reader question, with one sentence. In incident mode it also has a column Affected, Not affected, or Cannot tell, next to the verdict and confidence; colors follow that column, not the verdict. Write "Not affected" only for No evidence when the logs fully cover the period; with partial coverage, write "Cannot tell".
 5. Incident mode, impact by data source: records, cases, and people, each marked as an exact count, an upper bound, or an estimate.
 6. Incident mode, data read and data changed in separate tables. For changed data, say whether it has been restored.
-7. Actions table: status (done, in progress, to do) and urgency.
+7. Actions table: status (done, in progress, to do) and urgency; in risk mode, severity instead of urgency.
 8. Incident mode, attack path: a diagram embedded in html, a numbered text path in md; both with a table of entry points.
 9. Incident mode, timeline summary: at most 10 rows.
 10. Evidence images with captions, in html only.

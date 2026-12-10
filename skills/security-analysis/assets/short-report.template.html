@@ -7,8 +7,9 @@ Short version (html), following references/report.md §4.
   to affected, not-affected, or cannot-tell to match its text. For "Can it still be exploited",
   Affected means it still can.
 - Replace every [[...]] placeholder; delete the sections the mode does not use (risk mode keeps
-  the header, At a glance, Actions, and Where the evidence is; its status cards show open items
-  per severity and P0).
+  the header, At a glance, Actions, and Where the evidence is; its status cards show items not
+  fixed in production (production value other than Fixed and No such code) for High and High* (red), Medium (yellow), and Low (green), and its
+  Actions table has Severity in place of Urgency).
 - No script, no external files. Images are embedded as data URIs: <img src="data:image/png;base64,...">.
 - No file:line, no raw logs, no aliases. Personal data is masked by references/report.md §1.5;
   secret values never appear; IP addresses are written in full.

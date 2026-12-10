@@ -1,7 +1,7 @@
 """Check a deliverable against references/report.md.
 
 Usage:
-  python -I report_check.py <file.md>                 risk main or production report: all checks
+  python -I report_check.py <file.md>                 risk report: all checks
   python -I report_check.py <file.md> --general       any other md deliverable: general checks only
   python -I report_check.py <file.html>               html (short version): general checks on its text
   options: --root <folder>      the delivery folder links must stay in (default: the file's folder)
@@ -39,33 +39,46 @@ General checks, on every file:
 Risk report checks, unless --general or html:
   1. Every summary-table ID has exactly one detail section, and every detail section
      has a summary-table row.
-  2. Status emoji, severity, verdict, confidence, and priority agree between the summary
-     row and the detail section.
+  2. Status emoji, severity, and name of the detail heading, and the detail's confidence
+     and production status, agree with the summary row.
   3. Every status emoji used is in the report's legend, and the legend uses only the
      standard set.
   4. Overview counts (severity x status) equal the counts computed from the summary
      table, each row's total equals its cells, every row has as many cells as the header,
      and each severity has one row.
      A total row (Total, 合計) must equal the column sums.
+  5. The summary table is sorted by severity (High, High*, Medium, Low, Info), then by
+     production status (not fixed, partly fixed, cannot tell, fixed, no such code), then
+     by ID (R-9 before R-10). A severity or production value the script does not know
+     (it knows English and Chinese) gets a warning and is left out of the order check.
+  6. Each summary row has as many cells as the header; confidence is a number from 0 to
+     100; the scanner severity cell is "—", one level, or several "<level> <count>" joined
+     by 、 or , (levels Critical/嚴重, High/高, Medium/中, Low/低, Info/資訊); only the
+     cell's format is checked.
 
 Structure it relies on, independent of the report's language:
   - Legend: a table whose first column holds only status emoji.
   - Summary table: the first table whose first header cell is "ID" (keep it literal;
-    編號 is also accepted); columns in order
-    ID, status, name, severity, ...
+    編號 is also accepted). The other columns are found by header, in any order, so
+    localized headers work: production (Production, 正式機), confidence (Confidence,
+    信心), scanner severity (a header with scan, tool, 掃描, or 工具, or a severity word
+    after other text, such as "<tool name> 等級"), severity (Severity, Level, 等級, 嚴重度 alone),
+    status (Status, 狀態; else the column holding only emoji), name (Name, 名稱).
+    Notes in parentheses, such as 狀態（開發版）, are ignored. Without a recognized
+    header, status, name, and severity fall back to the second, third, and fourth
+    columns; the other columns are required.
   - Overview: a table whose header cells, between the first and the last, are all
     status emoji; the first column is severity, the last is the total.
-  - Details: headings "### <emoji> <ID> <severity> — <name>", whose severity must equal the
-    summary's (the dash may be —, –, -, or －, with or without spaces); a name that looks
-    like code (backticks, "name()", dotted or snake_case names, camelCase or PascalCase,
-    paths, weakness category numbers) gets a warning, in the heading and in the summary
-    table, and so does a heading name that differs from the summary's. Product names
-    such as iPhone can match; judge each warning. The fourth bullet should be the
-    scenario. The first bullet "- <label>: <severity>",
-    where only the first word is compared, so "High, reason" or "High (reason)" both work;
-    the second and third bullets are the verdict and the confidence, compared with the
-    summary's "Verdict (confidence)" cell. The first later bullet whose value starts with
-    P0-P3 is compared with the summary's priority column. Backticks and bold are ignored.
+  - Details: headings "### <emoji> <ID> <severity> — <name>", whose severity and name must
+    equal the summary's (the dash may be —, –, -, or －, with or without spaces; a name
+    may start with [Development Only], in both places). A name that looks like code
+    (backticks, "name()", dotted or snake_case names, camelCase or PascalCase, paths,
+    weakness category numbers) gets a warning, in the heading and in the summary table;
+    product names such as iPhone can match, so judge each warning. Right below the
+    heading, a bullet list starts with four "- <label>: <value>" lines, whatever the
+    labels' language: confidence, confidence basis, production, development. The
+    confidence's first number must equal the summary's; the production value must equal
+    the summary's production cell. Backticks and bold are ignored.
 Exit code 0 when no errors, 1 when there are errors, 2 for wrong usage (unknown option, bad
 --dump-text target). Standard library only.
 """
@@ -93,24 +106,54 @@ REVISION = re.compile(
     r"本輪(新增|修正|更正)|\d{1,2}[-/]\d{1,2}\s*(更正|修正)|\b(corrected|added|updated) (on|in round)\b)",
     re.I,
 )
-SEVERITY_WORD = re.compile(r"^\**\s*([^\s,，(（—–;；:：*]+\*?)")
 
 
 def norm(e):
     return e.replace(VS, "").strip()
 
 
-VERDICT_CELL = re.compile(r"^(?P<label>.+?)\s*[(（]\s*(?P<conf>\d{1,3})\s*[)）]\s*$")
 FIRST_NUMBER = re.compile(r"^\s*(\d{1,3})")
-PRIORITY = re.compile(r"^(P[0-3])\b")
 PLACEHOLDER = re.compile(r"`<[^`]*>`")
+# Severity order of the summary table; the overview may also list High* on its own row.
+SEVERITY_RANK = {
+    "high": 0, "高": 0, "high*": 1, "高*": 1, "medium": 2, "中": 2, "low": 3, "低": 3,
+    "info": 4, "information": 4, "informational": 4, "資訊": 4, "资讯": 4, "信息": 4,
+}
+# Production status order within one severity.
+PRODUCTION_RANK = {
+    "not fixed": 0, "未修": 0, "未修正": 0,
+    "partly fixed": 1, "partially fixed": 1, "部分修正": 1,
+    "cannot tell": 2, "無法判斷": 2, "无法判断": 2,
+    "fixed": 3, "已修": 3, "已修正": 3,
+    "no such code": 4, "無此程式": 4, "无此程序": 4, "无此代码": 4,
+}
+SCANNER_RANK = {
+    "critical": 0, "嚴重": 0, "严重": 0, "high": 1, "高": 1, "medium": 2, "中": 2, "low": 3, "低": 3,
+    "info": 4, "information": 4, "informational": 4, "資訊": 4, "资讯": 4, "信息": 4,
+}
+NO_SCANNER = {"—", "–", "-", "－"}
+SCANNER_PART = re.compile(r"^(.+?)(?:\s*(\d+))?$")
+# Summary columns are found by header; ID stays literal, the rest may be localized.
+# The first pattern that matches a header decides its column; parenthesized notes are ignored.
+SEVERITY_HEADER = r"(severity|level|等級|等级|嚴重度|严重度)"
+HEADER_KINDS = [
+    ("production", re.compile(r"production|\bprod\b|正式", re.I)),
+    ("confidence", re.compile(r"confidence|信心|置信", re.I)),
+    ("scanner", re.compile(r"scan|tool|掃描|扫描|工具", re.I)),
+    ("severity", re.compile(r"^(risk\s+|風險|风险)?" + SEVERITY_HEADER + "$", re.I)),
+    ("scanner", re.compile(r"\S\s*" + SEVERITY_HEADER + "$", re.I)),
+    ("status", re.compile(r"status|狀態|状态", re.I)),
+    ("name", re.compile(r"name|title|名稱|名称|標題|标题", re.I)),
+]
+# Without a recognized header, the first columns keep their old fixed places.
+FALLBACK_COLUMNS = {"status": 1, "name": 2, "severity": 3}
+REQUIRED_COLUMNS = ("status", "name", "severity", "production", "scanner", "confidence")
 HEADING_REST = re.compile(r"^(\S+?)\s*[—–\-－]+\s*(\S.*)$")
 CODE_LIKE = re.compile(
     r"`|\w\(\)|\b(CWE|CVE)-\d+|\bA\d{2}:\d{4}\b|\b[a-z]+[A-Z]\w*\b|\b[A-Z][a-z0-9]+[A-Z]\w*|"
     r"\b[A-Za-z_]\w+\.[A-Za-z_]\w+|\b[A-Za-z0-9]+_\w+|/\w+/",
     re.ASCII,
 )
-LOCATION_LIKE = re.compile(r"^[\w./\\-]+:\d+")
 
 
 def clean(text):
@@ -133,8 +176,52 @@ def cells(line):
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
+def header_kind(h):
+    h = re.sub(r"\s*[(（][^)）]*[)）]\s*", "", clean(h)).strip()
+    return next((kind for kind, rx in HEADER_KINDS if rx.search(h)), None)
+
+
+def summary_columns(hdr, rows):
+    """Map column kinds to indexes by header; status falls back to an all-emoji column."""
+    cols = {}
+    for k, h in enumerate(hdr[1:], 1):
+        kind = header_kind(h)
+        if kind and kind not in cols:
+            cols[kind] = k
+    if "status" not in cols:
+        emoji_cols = [k for k in range(1, len(hdr))
+                      if rows and all(k < len(r) and emoji_like(r[k]) for _, r in rows)]
+        if emoji_cols:
+            cols["status"] = emoji_cols[0]
+    for kind, k in FALLBACK_COLUMNS.items():
+        if kind not in cols and k < len(hdr) and k not in cols.values():
+            cols[kind] = k
+    return cols
+
+
+def scanner_value(cell):
+    """The highest level in a scanner severity cell ("—", "High", "Critical 1、High 20"),
+    None for "—", or an error message."""
+    c = clean(cell)
+    if c in NO_SCANNER:
+        return None, None
+    best = None
+    for part in re.split(r"\s*[、,，]\s*", c):
+        m = SCANNER_PART.match(part)
+        rank = SCANNER_RANK.get(m.group(1).strip().lower()) if m else None
+        if rank is None:
+            return None, f"'{part}' is not a scanner level or '<level> <count>'"
+        best = rank if best is None else min(best, rank)
+    return best, None
+
+
+def id_key(rid):
+    return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", rid)]
+
+
 def parse(text):
-    tables, headings, bullets_after = [], [], {}
+    """Tables, and detail headings with the value lines of the bullet list right below each."""
+    tables, headings = [], []
     lines = [l.rstrip("\r") for l in text.split("\n")]
     in_code = False
     i = 0
@@ -160,21 +247,24 @@ def parse(text):
             continue
         m = re.match(r"^#{2,4}\s+(\S+)\s+([A-Za-z][\w.-]*-\d+)\s+(.*)$", line)
         if m and emoji_like(m.group(1)):
-            current = (i + 1, norm(m.group(1)), m.group(2))
-            headings.append(current + (m.group(3).strip(),))
-        elif current:
-            bullets_after.setdefault(current[2], [])
-            b = re.match(r"^\s*[-*]\s+[^:：]+[:：]\s*(.+)$", line)
+            # (line, status, ID, rest of heading, value lines); values are what follows the label
+            current = (i + 1, norm(m.group(1)), m.group(2), m.group(3).strip(), [])
+            headings.append(current)
+        elif current and line.strip():
+            b = re.match(r"^\s*[-*+]\s+(.*)$", line)
             if b:
-                bullets_after[current[2]].append(clean(b.group(1)))
+                v = re.split(r"[:：]", b.group(1), maxsplit=1)
+                current[4].append(clean(v[1]) if len(v) > 1 else None)
+            else:
+                current = None
         if re.match(r"^#{1,4}\s", line) and not m:
             current = None
         i += 1
-    return tables, headings, bullets_after
+    return tables, headings
 
 
 def risk_checks(text):
-    tables, headings, bullets = parse(text)
+    tables, headings = parse(text)
     errors, warnings = [], []
 
     legend = set()
@@ -193,80 +283,86 @@ def risk_checks(text):
         rows = []
     else:
         rows = summary[2]
+    cols = summary_columns(summary[1], rows) if summary else {}
+    for kind in REQUIRED_COLUMNS:
+        if summary and kind not in cols:
+            errors.append(f"line {summary[0]}: summary table has no {kind} column (headers: {', '.join(summary[1])})")
+    if summary and any(kind not in cols for kind in REQUIRED_COLUMNS):
+        # Without every column the row and detail checks would only repeat this error.
+        return errors, warnings, f"{len(rows)} summary row(s) not checked, {len(headings)} detail section(s)"
     items = {}
-    verdicts = {}
-    priorities = {}
     names = {}
+    confidences = {}
+    production = {}
+    order = []
     for ln, r in rows:
-        if len(r) < 4:
-            errors.append(f"line {ln}: summary row has fewer than 4 columns")
-            continue
-        rid, st, sev = r[0], norm(r[1]), clean(r[3])
+        if len(r) != len(summary[1]):
+            errors.append(f"line {ln}: summary row has {len(r)} cells, header has {len(summary[1])}")
+            if len(r) <= max(cols.values()):
+                continue
+        rid = r[0]
+        st, sev = norm(r[cols["status"]]), clean(r[cols["severity"]])
         if rid in items:
             errors.append(f"line {ln}: duplicate ID {rid} in summary table")
         items[rid] = (ln, st, sev)
-        vc = VERDICT_CELL.match(clean(r[5])) if len(r) > 5 else None
-        if not vc:
-            errors.append(f"line {ln}: {rid} verdict cell should read 'Verdict (confidence)', found '{r[5] if len(r) > 5 else ''}'")
-        verdicts[rid] = (vc.group("label"), int(vc.group("conf"))) if vc else None
-        names[rid] = r[2]
-        if CODE_LIKE.search(PLACEHOLDER.sub("", r[2])):
-            warnings.append(f"line {ln}: {rid} summary name looks like code or an identifier: {r[2][:80]}")
-        pm = PRIORITY.match(clean(r[6])) if len(r) > 6 else None
-        priorities[rid] = pm.group(1) if pm else None
+        names[rid] = r[cols["name"]]
+        if CODE_LIKE.search(PLACEHOLDER.sub("", r[cols["name"]])):
+            warnings.append(f"line {ln}: {rid} summary name looks like code or an identifier: {r[cols['name']][:80]}")
         if st not in KNOWN:
-            errors.append(f"line {ln}: {rid} status '{r[1]}' is not a standard status emoji")
+            errors.append(f"line {ln}: {rid} status '{r[cols['status']]}' is not a standard status emoji")
         elif legend and st not in legend:
-            errors.append(f"line {ln}: {rid} status {r[1]} is not in the legend")
+            errors.append(f"line {ln}: {rid} status {r[cols['status']]} is not in the legend")
+        conf = FIRST_NUMBER.match(clean(r[cols["confidence"]]))
+        if not conf or clean(r[cols["confidence"]]) != conf.group(1) or int(conf.group(1)) > 100:
+            errors.append(f"line {ln}: {rid} confidence should be a number from 0 to 100, found '{r[cols['confidence']]}'")
+        confidences[rid] = int(conf.group(1)) if conf else None
+        prod = clean(r[cols["production"]])
+        production[rid] = prod
+        _, scan_error = scanner_value(r[cols["scanner"]])
+        if scan_error:
+            errors.append(f"line {ln}: {rid} scanner severity cell: {scan_error}; write '—', a level, or levels with counts joined by 、 or ,")
+        srank, prank = SEVERITY_RANK.get(sev.lower()), PRODUCTION_RANK.get(prod.lower())
+        if srank is None:
+            warnings.append(f"line {ln}: {rid} severity '{sev}' is not a known level; its order is not checked")
+        if prank is None:
+            warnings.append(f"line {ln}: {rid} production status '{prod}' is not a known value; its order is not checked")
+        order.append((ln, rid, srank, prank))
+    for (_, prid, ps, pp), (ln, rid, s, p) in zip(order, order[1:]):
+        if None in (ps, pp, s, p):
+            continue
+        if (s, p, id_key(rid)) < (ps, pp, id_key(prid)):
+            errors.append(f"line {ln}: {rid} is out of order after {prid}; sort by severity, then production status, then ID")
 
     seen = collections.Counter(h[2] for h in headings)
-    for hln, st, rid, rest in headings:
+    for hln, st, rid, rest, fields in headings:
         if rid not in items:
             errors.append(f"line {hln}: detail section {rid} has no summary-table row")
             continue
+        ln, sst, ssev = items[rid]
         hm = HEADING_REST.match(clean(rest))
         if not hm:
             errors.append(f"line {hln}: {rid} heading should read '<emoji> <ID> <severity> — <name>', found '{rest}'")
         else:
-            if hm.group(1) != items[rid][2]:
-                errors.append(f"line {hln}: {rid} heading severity '{hm.group(1)}' differs from summary '{items[rid][2]}'")
+            if hm.group(1) != ssev:
+                errors.append(f"line {hln}: {rid} heading severity '{hm.group(1)}' differs from summary '{ssev}'")
             if CODE_LIKE.search(PLACEHOLDER.sub("", rest)):
                 warnings.append(f"line {hln}: {rid} name looks like code or an identifier; say what can happen in plain words: {hm.group(2)[:80]}")
             if clean(hm.group(2)) != clean(names.get(rid, "")):
-                warnings.append(f"line {hln}: {rid} name differs from the summary table: '{clean(hm.group(2))[:60]}' vs '{clean(names.get(rid, ''))[:60]}'")
-        hfields = bullets.get(rid, [])
-        if len(hfields) < 4 or LOCATION_LIKE.match(hfields[3]):
-            warnings.append(f"line {hln}: {rid} fourth field should be the scenario in plain words")
+                errors.append(f"line {hln}: {rid} name differs from the summary table: '{clean(hm.group(2))[:60]}' vs '{clean(names.get(rid, ''))[:60]}'")
         if seen[rid] > 1:
             errors.append(f"line {hln}: {rid} has {seen[rid]} detail sections")
-        ln, sst, ssev = items[rid]
         if st != sst:
             errors.append(f"line {hln}: {rid} status differs: summary {sst}, detail {st}")
-        fields = bullets.get(rid, [])
-        dsev = fields[0] if fields else None
-        word = SEVERITY_WORD.match(dsev) if dsev else None
-        if dsev is None:
-            errors.append(f"line {hln}: {rid} detail has no field list")
-        elif not word or word.group(1) != ssev:
-            errors.append(f"line {hln}: {rid} severity differs: summary '{ssev}', detail first field '{dsev}'")
-        sv = verdicts.get(rid)
-        if sv and len(fields) >= 3:
-            dverdict = re.split(r"[,，;；(（—–]", fields[1])[0].strip()
-            dconf = FIRST_NUMBER.match(fields[2])
-            if dverdict != sv[0]:
-                errors.append(f"line {hln}: {rid} verdict differs: summary '{sv[0]}', detail second field '{fields[1]}'")
-            if not dconf or int(dconf.group(1)) != sv[1]:
-                errors.append(f"line {hln}: {rid} confidence differs: summary {sv[1]}, detail third field '{fields[2]}'")
-        elif sv:
-            errors.append(f"line {hln}: {rid} detail needs severity, verdict, and confidence as its first three fields")
-        sp = priorities.get(rid)
-        dp = next((m.group(1) for m in (PRIORITY.match(f) for f in fields[3:]) if m), None)
-        if sp and dp and sp != dp:
-            errors.append(f"line {hln}: {rid} priority differs: summary {sp}, detail {dp}")
-        elif sp and not dp:
-            warnings.append(f"line {hln}: {rid} detail has no priority field (P0-P3)")
         if legend and st not in legend:
             errors.append(f"line {hln}: {rid} detail status is not in the legend")
+        if len(fields) < 4 or not all(fields[:4]):
+            errors.append(f"line {hln}: {rid} detail should start with four '<label>: <value>' lines: confidence, confidence basis, production, development")
+            continue
+        dconf = FIRST_NUMBER.match(fields[0])
+        if confidences.get(rid) is not None and (not dconf or int(dconf.group(1)) != confidences[rid]):
+            errors.append(f"line {hln}: {rid} confidence differs: summary {confidences[rid]}, detail first line '{fields[0]}'")
+        if fields[2] != production.get(rid):
+            errors.append(f"line {hln}: {rid} production status differs: summary '{production.get(rid)}', detail third line '{fields[2]}'")
     for rid, (ln, _, _) in items.items():
         if rid not in seen:
             errors.append(f"line {ln}: {rid} has no detail section")

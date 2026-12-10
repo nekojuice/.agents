@@ -10,7 +10,7 @@ Scan reports are leads and a coverage check, not the main list. Scanners produce
 2. **Topology first.** Before the first dispatch, read the deployment sections of the READMEs and deployment notes and draw the components, hosts, and who calls whom. Severity depends on reachability, so this is a default step.
 3. **Archives.** Extract zip archives with `scripts/safe_unzip.py`. For other formats, list the members first (`tar -tf`), check every path the same way, and extract into an empty folder; or ask the user for a zip export. Convert PDF reports to text. Prefer the CSV export: PDF exports often drop low and informational items.
 4. **Which code was scanned.** Record the branch and scan time, then infer the matching commit: sample items and check that the reported line still holds the reported code at that commit.
-5. **Stable IDs.** Sort items by severity, rule, file, and line, then number them (`SAST-0001`, `SCA-001`) for internal tracking. Keep the scanner's own identifier beside each number (its result ID, or rule plus `file:line` when it has none); reports cite the scanner's identifier, because readers holding the scan report cannot see the internal numbers. Internal numbers belong to one scan; pairing across scans uses the key in §5.1, never the number. Batch items by rule so that one worker judges all items of a rule consistently.
+5. **Stable IDs.** Sort items by severity, rule, file, and line, then number them (`SAST-0001`, `SCA-001`) for internal tracking. Keep the scanner's own identifier beside each number in the work files (its result ID, or rule plus `file:line` when it has none), so whoever holds the scan report can be pointed to the original; the report itself shows rules and counts (`references/report.md` §2.2). Internal numbers belong to one scan; pairing across scans uses the key in §5.1, never the number. Batch items by rule so that one worker judges all items of a rule consistently.
 6. **Field map.** Scanners name their export columns differently. Before parsing, fill this map for the scanner at hand and keep it in `work/`:
 
 | Generic field | Meaning |
@@ -21,7 +21,7 @@ Scan reports are leads and a coverage check, not the main list. Scanners produce
 | sink file, sink line, sink name | Where it reaches the dangerous operation |
 | status | Scanner triage status, if any |
 | package, version, vulnerability ID | Dependency findings |
-| fixed version, exploit flags | Dependency findings, if the scanner provides them |
+| fixed version, exploit flags | Dependency findings, if the scanner provides them; leads only, never quoted (§5.4) |
 
 ## 2. Dispatch
 
@@ -36,7 +36,8 @@ Run the first round in parallel.
 
 - Every code area is read at least once by each axis. Agreement between the axes raises confidence.
 - Scale the head count with code size: module axis one worker per module group, theme axis fixed at three, scan triage one batch per rule (merge rules with few items). When the total gets large, merge module groups and rule batches first, and state in the plan what was merged and why.
-- The dependency batch also inventories what the scanner cannot see: front-end library files copied into the repository by hand or by a non-package-manager tool.
+- The dependency batch also covers what the scanner cannot see: front-end libraries (§5.5).
+- Public vulnerability lookups (§5.4, §5.5, §5.6) are listed in the dispatch plan with the worker that makes them (SKILL.md, Read-only and isolation).
 
 ## 3. Verdicts
 
@@ -48,20 +49,21 @@ Run the first round in parallel.
 | Fixed | Scan triage only: the scanned item is already fixed in the baseline version; cite the commit |
 | Needs confirmation | Runtime, deployment, or business information is missing; state what and who can confirm |
 
-- Report items use Confirmed, Partly confirmed, or Needs confirmation: the verdict says whether the flaw existed, and whether it is fixed shows in the fix status (§6). The verdict is judged on the version where the flaw is or was last present: development while it is still there, otherwise production or the earlier version compared.
-- **Severity** is re-graded (high, medium, low, informational): workers propose a grade, and the orchestrator settles it during consolidation. Grade from exploitability (login needed, reachable from the internet, back-office only) and impact (personal data, money, host control). Write the reason when it differs from the scanner.
-- **Conditional high (`High*`).** When a confirmed flaw's exploitability depends on topology that is not yet known, keep it high, mark it `High*`, and list it under Needs confirmation. Missing information never lowers a grade.
+- Report items are the scan items and findings judged Confirmed, Partly confirmed, or Needs confirmation: the verdict says whether the flaw existed, and whether it is fixed shows in the fix status (§6). The verdict is judged on the version where the flaw is or was last present: development while it is still there, otherwise production or the earlier version compared. Verdict words stay in findings, triage, and the report's scanner comparison; the report's items show severity and confidence instead.
+- **Severity** is re-graded (high, medium, low, informational): workers propose a grade, and the orchestrator settles it during consolidation by the severity legend (`references/report.md` §1.4). Grade from exploitability (login needed, reachable from the internet, internal network only) and impact (personal data, money, host control), and keep items of the same kind at the same grade. Workers write the reason in findings when it differs from the scanner. Severity is the analyst's call: never ask the user to choose it. When a reviewer shows that a grade does not match the legend, re-grade the item; rewording is not enough.
+- **Conditional high (`High*`).** When a confirmed flaw's exploitability depends on topology that is not yet known, keep it high, mark it `High*`, and list it under To confirm. Missing information never lowers a grade.
 - **Unused is not retired.** A service still running is graded as live.
 - **Before saying "not in the repository",** search history for deletions (`git log --diff-filter=D`, commit messages about removal) and analyze the commit before removal.
+- **Reachability from outside.** Read the last allowlist and feature switches committed to version control. When the configuration file has been removed from version control, read it at the commit before removal, masked like every configuration file (SKILL.md, Sensitive data).
 - Recent fix commits and earlier investigations are leads; the verdict comes from the baseline source.
 - An item for a target about to be retired stays in findings; the deliverable gets one line saying so.
 
 ## 4. Consolidation and review
 
 1. **Coverage.** Every scan item must end with a verdict. Expand ID ranges written by workers (`SAST-0001–0005`), list the items that have none, and send them back before consolidating.
-2. **Merge.** Merge findings that share a root cause or location into one report item (`R-01`…). Keep the origin as code review, scanner, or both.
+2. **Merge.** Merge findings that share a root cause or location into one report item (`R-01`…).
 3. **Spot-check** high-severity items by opening the source: authorization attributes, conditions, path composition.
-4. **Review round.** Send only three kinds of items to independent reviewers: items where the axes disagree, high-severity items from a single source, and Needs confirmation items the source code could settle. Group them by attack surface (internet-reachable chains, back-office or single-source) and ask the reviewer to answer the exploitation preconditions. Reviewers get the worker brief too, and return per item: the preconditions for exploitation, the verdict, the confidence, and the evidence as `file:line`.
+4. **Review round.** Send only three kinds of items to independent reviewers: items where the axes disagree, high-severity items from a single source, and Needs confirmation items the source code could settle. Group them by attack surface (internet-reachable chains, internal-network-only or single-source) and ask the reviewer to answer the exploitation preconditions. Reviewers get the worker brief too, and return per item: the preconditions for exploitation, the verdict, the confidence, and the evidence as `file:line`.
 
 ## 5. Multi-version work
 
@@ -76,15 +78,17 @@ Run the first round in parallel.
 
 A development-branch result is not a production risk. Judge every item against the current production tag, development, and, when relevant, an earlier production version used as a comparison point. Read each with `git show <ref>:<path>`.
 
-Which version each environment runs is a premise the user states (plan section 0); a tag in the repository is not proof that it is deployed. When environments run different versions, judge each and name the environments in the Production field. When the deployed version is unknown, or the fix is configuration whose deployed value differs from the repository or cannot be read, the production result is Needs confirmation and the status is ❓ (§6).
+Production and development may be two branches or two tags on one branch; either way, name each version by commit or tag. Which version each environment runs is a premise the user states (plan section 0); a tag in the repository is not proof that it is deployed. When environments run different versions, judge each; the summary cell and the Production line hold the worst value (the earliest in the production order of `references/report.md` §1 rule 3), and the Problem section or the evidence table names each environment and its version. When the deployed version is unknown, or the fix is configuration whose deployed value differs from the repository or cannot be read, the production value is Cannot tell and the item goes under To confirm.
 
-| Result | Meaning |
+| Production value | Meaning |
 | --- | --- |
-| Yes | Present in production |
-| Hot-fixed | Present before, fixed in production |
-| Development only | Present only in development |
-| Unreleased feature | The code path is not released yet |
-| No | Not present |
+| Not fixed | The flaw is present in production |
+| Partly fixed | Partly fixed in production |
+| Cannot tell | Cannot tell whether production has the flaw |
+| Fixed | Fixed in production, including hot-fixed there |
+| No such code | Production does not have the feature, or has it without the flawed code |
+
+An item whose flawed code exists only in development is tagged `[Development Only]`, and its production value is No such code.
 
 ### 5.3 Incremental merge
 
@@ -97,7 +101,7 @@ When the development branch moves on, workers read only `old-baseline..new-basel
 | Production items waiting for release | ID, fixing commit, release that will carry it |
 | Effect on counts | Severity × status, before and after |
 
- If the report has not been handed over yet, the orchestrator rewrites the matching sections in place; nothing is appended at the bottom. If it has been handed over, write a new report showing the full current picture, with a "Difference from the previous delivery" section.
+ If the report has not been handed over yet, the orchestrator rewrites the matching sections in place; nothing is appended at the bottom. If it has been handed over, write a new report showing the full current picture.
 
 ### 5.4 Dependency triage
 
@@ -107,21 +111,38 @@ For each dependency finding, answer:
 2. Is the vulnerable function reachable: search the code for the vulnerable API, and consider frameworks and other dependencies that call it indirectly. "No call found" is not proof of "unreachable"; only evidence that the path cannot run supports a downgrade.
 3. Is it used only in development or build.
 4. Does it belong to an unreleased feature.
+5. What do public vulnerability databases say: for each advisory the steps above do not settle, check the affected versions and the fixed version in at least one public database (such as OSV or GitHub Advisory), and whether the fix is in the package or in the runtime. Never quote the scanner's fixed-version field.
 
-Summarize dependency results back into the main report.
+Summarize dependency results in the report's scanner comparison.
+
+### 5.5 Front-end libraries
+
+Libraries the scanner cannot see are judged by the analysis, not handed back to the developers.
+
+1. **When.** The code has a static-files folder, library files placed by a tool other than the package manager, or references to a content delivery network.
+2. **Inventory.** Take each file's hash from git (`git ls-tree`), and identify the library and version from the file header and the hash.
+3. **Look up.** Cross-check more than one public vulnerability database. Name a withdrawn advisory and do not count it. When nothing is found, write which sources were checked and how many results each gave.
+4. **What leaves the machine.** Only the library name, version, advisory ID, and file hash.
+5. **Maintenance.** Record maintenance status, such as no longer maintained, apart; it is not a vulnerability.
+
+### 5.6 Platform and host advisories
+
+Verify an advisory for the platform or host against what actually runs, including incident logs when the user supplied them, not only the project's versions or a claim that the component was removed; look it up as in §5.4. Write it as a separate, self-contained topic report only when the user asks (`references/report.md` §2).
 
 ## 6. Fix status
 
-Fix status is separate from the verdict: the reader wants to see at a glance whether the code has improved. Anything already done in production counts as fixed. The emoji legend is in `references/report.md`. Decide status and placement from this table; write the production filter result (§5.2) in the item's Production field.
+Fix status is separate from the verdict: the reader wants to see at a glance whether the code has improved. Anything already done in production counts as fixed. The emoji legend is in `references/report.md`. Every item goes in the one risk report. Decide its status from this table; write the production value (§5.2) in its Production line.
 
-| Development | Production | Status | Goes in |
-| --- | --- | --- | --- |
-| Flaw present | Present, or development only | ❌ | Main report |
-| Partly fixed | Any | 🟡 | Main report |
-| Flaw present in a code path not yet released | Not released | ⏸️ | Main report |
-| Fixed | Still present | 🛠️ | Production report; main report only when no production report is written |
-| Fixed | Fixed, including hot-fixed | ✅ | Main report |
-| Cannot be determined | — | ❓ | Main report, and listed under Needs confirmation |
+| Development | Production | Status |
+| --- | --- | --- |
+| Flaw present | Not fixed, or No such code because the flawed code exists only in development | ❌ |
+| Partly fixed | Any | 🟡 |
+| Flaw present in a code path not yet released | No such code | ⏸️ |
+| Fixed | Not fixed or Partly fixed | 🛠️ |
+| Fixed | Fixed, including hot-fixed | ✅ |
+| Cannot be determined | — | ❓, and listed under To confirm |
+
+Before marking an item fixed in development, check every secondary path to the same flaw, such as a direct call from the internal network.
 
 ## 7. Architecture column (optional)
 

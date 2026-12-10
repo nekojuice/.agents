@@ -42,9 +42,15 @@ With many files, give one row per source with its file count and period; the Has
 - Covered by this authorization without asking again: the review round up to its head count, the incident dedupe worker, redoing a batch whose coverage is incomplete, and the readability review.
 - Or, when the volume is small: the orchestrator reviews it alone, because `<reason, for example the scan has few items and one reader can judge them consistently>`.
 
+Public vulnerability lookups (risk mode; leave out when none):
+
+| Worker | What is looked up | Databases | Sent |
+| --- | --- | --- | --- |
+| `<name>` | `<dependency advisories, front-end libraries, or a platform advisory>` | `<for example OSV, GitHub Advisory, NVD>` | Name, version, advisory ID, file hash only |
+
 ## 5. Deliverables
 
-- `<main report, production report, architecture column; or the incident deliverable folder>`, in the version folder `deliverables/<YYYY-MM-DD>_<topic>_v<N>/` per `deliverables-guide`, unless the user names a path
+- `<risk report, topic report, architecture column; or the incident deliverable folder>`, in the version folder `deliverables/<YYYY-MM-DD>_<topic>_v<N>/` per `deliverables-guide`, unless the user names a path
 
 ## 6. Waiting on the user
 

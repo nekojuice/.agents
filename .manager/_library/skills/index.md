@@ -33,3 +33,4 @@
 | pm | pm-investigation-worker | pm/pm-investigation-worker.md |
 | pm | pm-status-review | pm/pm-status-review.md |
 | other | security-analysis | other/security-analysis.md |
+| other | computer-software-risk-report | other/computer-software-risk-report.md |

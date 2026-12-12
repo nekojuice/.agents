@@ -72,7 +72,7 @@ The block below is the settled schema text, kept verbatim; its comments are in T
 | `brew-formula` | `package-manager` | formula name, from the `Cellar` folder | full name, with tap for non-core | keg folder name, one item per installed version | tap from the keg's install receipt, or `null` | `<prefix>/Cellar/<name>/<version>` | `not-checked` |
 | `brew-cask` | `package-manager` | cask token, from the `Caskroom` folder; alias links skipped | full token | newest version folder under `.metadata` | tap from the cask's install receipt, or `null` | `<prefix>/Caskroom/<token>/<version>` | `not-checked` |
 | `mas` | `package-manager` | app name | App Store id | version | `null` | `null` | `not-checked` |
-| `path-command` | `runtime` | command: `node`, `python3`, `ruby`, `go`, `rustc`, `php` | `null` | parsed from the version output | `null` | command path on `PATH` | `not-checked` |
+| `path-command` | `runtime` | command: `node`, `python3`, `ruby`, `go`, `rustc`, `php`; on Windows also `python` and `java` | `null` | parsed from the version output | `null` | command path on `PATH` | `not-checked` |
 | `dotnet-cli` | `runtime` | `.NET SDK` or runtime name | `null` | version | `null` | path printed by `dotnet` | `not-checked` |
 | `java-home` | `runtime` | JVM name | `null` | JVM version | vendor | JDK home | `not-checked` |
 | `uv-python` | `runtime` | implementation, for example `cpython` | uv key | version | `null` | interpreter path | `not-checked` |
@@ -100,7 +100,7 @@ Windows item mapping is defined by `scripts/collect-windows.ps1`; it uses the sa
 | `status` | Meaning |
 | --- | --- |
 | `valid` | Signature verifies |
-| `invalid` | Signature present but fails to verify |
+| `invalid` | Signature present but fails to verify; on Windows every Authenticode status other than `Valid` and `NotSigned`, including `UnknownError` |
 | `unsigned` | No signature |
 | `unknown` | Executable missing, path not absolute, or check timed out |
 | `not-checked` | Not applicable, or the file is in a protected user location |
@@ -115,4 +115,8 @@ Windows item mapping is defined by `scripts/collect-windows.ps1`; it uses the sa
 | `~/<user-content>/…` | `install_path`, `id` | A home location outside the install-location allowlist; not opened |
 | `<developer>` | `signature.signer` | The name in a personal development certificate (`Apple Development`, `Mac Developer`, `iPhone Developer`), or the current user's full name anywhere in a signer; the Team ID stays. `Developer ID Application`, `Developer ID Installer`, and other publisher names are written as they are |
 | `<linked-local-package>` | `name` | A global package linked or installed from a folder that is not a usual install location |
+| `<user>` | Windows: `name`, `id`, `install_path`, `publisher`, `note` | The current account name or the user's full name; in `signature.signer` it becomes `<developer>` |
+| `<host>` | Windows: same fields | The computer's host name |
+| `<sid>` | Windows: same fields | A user security identifier (`S-1-5-21-…`, `S-1-12-1-…`) |
+| `<other-profile>/<user-content>/…` | Windows: `install_path` | A location inside another user's profile; not opened |
 | `<uid>` | `name`, `id`, `install_path`, `publisher`, `signature.signer`, `note` | The current numeric user id as a whole token between `.`, `_`, `/`, `-`, for example in a launchd label |

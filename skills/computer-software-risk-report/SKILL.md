@@ -4,7 +4,7 @@ description: >-
   Inventories the development tools, language runtimes, global packages,
   editor extensions, apps, and autostart items installed on a macOS or Windows
   computer, and turns them into a versioned security inventory report: collect
-  an offline snapshot with the bundled script, draft the report, look up known
+  an offline snapshot with the bundled script, write the report, look up known
   vulnerabilities, end-of-life dates, and newer versions only after the user
   agrees, update the report, and track changes in new versions on later runs.
   Use when the user asks to audit, inventory, or re-check the software
@@ -14,8 +14,8 @@ description: >-
 disable-model-invocation: true
 metadata:
   author: Claude Code Opus 5.5
-  version: "1.0"
-  last_updated: "2026-12-11T17:56:11"
+  version: "1.1"
+  last_updated: "2026-12-12T10:39:07"
 extends: doc-general-guide
 ---
 
@@ -26,7 +26,7 @@ Inventory what is installed on one computer, judge its risk, and keep a versione
 | Stage | Reads | Writes | Network |
 | --- | --- | --- | --- |
 | 1 Collect | The computer, through the bundled script | Snapshot | None |
-| 2 Draft the report | Snapshot | Report version `<N>`, draft | None |
+| 2 Write the report | Snapshot | Report version `<N>` | None |
 | 3 Look up risk | Snapshot | `-risk.json`; downloaded data in the dedicated cache | Only after the user agrees, every time, only to the hosts named in the consent prompt |
 | 4 Update the report | Snapshot, `-risk.json`, the dedicated cache | Report version `<N>`, in place; then deletes the dedicated cache | None |
 | 5 Later runs | The computer, through the bundled script; the previous version's report, and for 追蹤更新 its snapshot and `-risk.json` | Version `<N+1>`: new snapshot, report, SOP copy | As stage 3 |
@@ -110,8 +110,9 @@ powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File <skill>/
 - Both scripts close stdin, apply a 60-second timeout per command, never install, upgrade, or remove anything, and do not run `spctl` or `winget`.
 - The macOS script runs no `brew` subcommand: it reads Homebrew formulae and casks from the `Cellar` and `Caskroom` folders and their install receipts, because any brew command may download Homebrew's package index, for example on the first run after a macOS upgrade. Do not run `brew` commands yourself in stages 1, 2, 4, or 5. The one exception, at any stage and before consent: `brew --cache` with no other argument, which only prints the default cache path; Homebrew's `brew.sh` answers it before any update or download.
 - On Windows, `Get-AuthenticodeSignature` may check certificate revocation over the network, so offline collection on Windows is best effort.
-- The Windows script has not yet been run on a real Windows machine; tell the user so on the first Windows run.
-- The macOS script prints its progress and the final line `collect-macos: done: <n> items from <m> sources` on stderr.
+- The Windows script has been run on Windows 11 with Windows PowerShell 5.1.
+- The macOS script prints its progress and the final line `collect-macos: done: <n> items from <m> sources` on stderr; the Windows script prints its final line on stdout.
+- Keep the scripts' output, stderr included, in memory or write it inside the output folder; never to another location.
 
 Then confirm the file parses:
 
@@ -125,9 +126,9 @@ Get-Content -Raw -Encoding UTF8 <snapshot-file> | ConvertFrom-Json | Out-Null; '
 
 Read `sources` and note every `missing` or `error` entry, and every `ok` entry whose note lists missing or failed parts, for section ④.
 
-## Stage 2: draft the report
+## Stage 2: write the report
 
-No network. Reads the snapshot; writes report version `<N>` as a draft.
+No network. Reads the snapshot; writes report version `<N>`.
 
 1. Apply the offline rules in `references/risk-rules.md` to every item: signatures, autostart location, and `latest_known` where the snapshot has it. On macOS, Homebrew newer versions come only from stage 3.
 2. Fill `references/report-template.md`; in a 追蹤更新 run add the comparison columns to ② and ③. Sections ③ and ④ are complete; ① and ② hold only offline findings; ④ lists each online lookup as not yet run; ⑤ lists the snapshot when it sits outside the report folder.
@@ -140,12 +141,12 @@ No network. Reads the snapshot; writes report version `<N>` as a draft.
 Network only with the user's consent, asked every time this stage runs.
 
 1. Build the consent prompt from `references/risk-rules.md`: for each lookup, the hosts, what is sent with counts, the exact local path that will be written, and the estimated size. Wait for the answer.
-2. Agreed: run the lookups in `references/risk-rules.md`: OSV, endoflife.date, and on macOS `brew outdated` with Homebrew's package index downloaded into `cache/homebrew/`, on Windows `winget upgrade --disable-interactivity`. Save every response in the dedicated cache, check the before and after listings that `risk-rules.md` names, and write `<snapshot base name>-risk.json` next to the snapshot. Never change the snapshot.
+2. Agreed: run the lookups in `references/risk-rules.md`: OSV, endoflife.date, and on macOS `brew outdated` with Homebrew's package index downloaded into `cache/homebrew/`, on Windows `winget upgrade --source winget --disable-interactivity`. Save every response in the dedicated cache, check the before and after listings that `risk-rules.md` names, and write `<snapshot base name>-risk.json` next to the snapshot. Never change the snapshot.
 3. Declined or no answer: no network, no dedicated cache, and no `-risk.json`. Keep offline judgments only; section ④ records that the user declined each online lookup.
 
 ## Stage 4: update the report
 
-No network. Update version `<N>` in place with the stage 3 results: ①, ②, the risk column in ③, the comparison columns in a 追蹤更新 run, ④, and ⑤. Update in place only while the version is a draft; a handed-over version is never changed, so its changes go into `<N+1>`.
+No network. Update version `<N>` in place with the stage 3 results: ①, ②, the risk column in ③, the comparison columns in a 追蹤更新 run, ④, and ⑤.
 
 1. Record in ⑤ and `-risk.json` `files` each cache folder and each changed subfolder of a tool's own location, with file count, total size, and source host or 本機產生.
 2. Delete the dedicated cache folder, then mark its rows in ⑤ as deleted.
@@ -159,7 +160,16 @@ No network. Update version `<N>` in place with the stage 3 results: ①, ②, th
   - **全新報告**: independent of earlier versions; no comparison and no comparison columns.
 - A first version is always 全新報告. The metadata row 報告類型 states which kind the report is.
 - Stage 3 asks for consent again.
-- Update the latest version in place only when the user asks and that version is still a draft. Inside a run, `deliverables-guide` decides when a version is handed over; anything handed over gets a new version.
+- Changes to an earlier check's report go into a new version, never into the earlier one ([Versions](#versions)).
+
+## Versions
+
+One check is one version: stages 1 to 4 of one run produce version `<N>`.
+
+- Version `<N>` is the finished report as soon as the check ends: when stage 4 ends, or, when the user declined the online lookups, once section ④ records the decline. It is never a draft: do not present it as one and do not ask the user to confirm it as final.
+- Within the same check, when the user questions the report or asks for a change, discuss it and update version `<N>` in place: the report files, the `.html` when there is one, and `-risk.json` when a lookup result changes. Set the metadata row 報告更新時間, then run the privacy check again.
+- Create version `<N+1>` only when the user asks for a new version, or for a later run (stage 5).
+- Inside a run, the version folder is handed over when the check ends, and changes within the same check stay in it. `deliverables-guide` § Versions lets a domain skill that delivers in its own units set its own handover point; its rule that a handed-over version never changes gives way here, as its § Relation to other skills allows when the user decides otherwise: this skill's rule is that decision.
 
 ## Privacy check before handing over
 
@@ -193,4 +203,4 @@ Also confirm every `install_path` starting with `~/` or `~\` is in the allowlist
 
 ## Handing over
 
-Inside a run, follow `deliverables-guide`: list the files in the version folder, mark the version `handed-over` in `deliverables/README.md` only when the user confirms it, and never change it afterward. Outside a run, give the user the report path and the files next to it.
+Inside a run, follow `deliverables-guide` for the folder and its index: list the files in the version folder and mark the version `handed-over` in `deliverables/README.md` when the check ends ([Versions](#versions)), without waiting for a confirmation. Changes within the same check update that version ([Versions](#versions)). Outside a run, give the user the report path and the files next to it.

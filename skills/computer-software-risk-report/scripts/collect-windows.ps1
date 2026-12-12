@@ -51,7 +51,7 @@ $MachineAlias = ($MachineAlias.Trim() -replace '[^A-Za-z0-9._-]', '-')
 # Constants
 # ---------------------------------------------------------------------------
 $CollectorName = 'collect-windows.ps1'
-$CollectorVersion = '1.0'
+$CollectorVersion = '1.1'
 $TimeoutSec = 60
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $Ellipsis = [string][char]0x2026
@@ -674,7 +674,8 @@ function Get-SignatureInfo {
                 'HashMismatch' { $res.Status = 'invalid' }
                 'NotTrusted'   { $res.Status = 'invalid' }
                 'Incompatible' { $res.Status = 'invalid' }
-                default        { $res.Status = 'unknown' }
+                # UnknownError and any other status: a signature that does not verify.
+                default        { $res.Status = 'invalid' }
             }
             if ($null -ne $s.SignerCertificate) {
                 $subj = [string]$s.SignerCertificate.Subject
@@ -854,7 +855,15 @@ Invoke-Source 'os' {
         }
     } catch { }
     $Platform.build = $build
-    $Platform.arch = ([string]$os.OSArchitecture).Trim()
+    # Processor architecture name; PROCESSOR_ARCHITEW6432 is set when a 32-bit host runs on 64-bit Windows.
+    $pa = [string]$env:PROCESSOR_ARCHITEW6432
+    if (-not $pa) { $pa = [string]$env:PROCESSOR_ARCHITECTURE }
+    switch ($pa.ToUpperInvariant()) {
+        'AMD64' { $Platform.arch = 'x86_64' }
+        'ARM64' { $Platform.arch = 'arm64' }
+        'X86'   { $Platform.arch = 'x86' }
+        default { $Platform.arch = ([string]$os.OSArchitecture).Trim() }
+    }
 }
 
 # --- Installed programs: registry Uninstall keys ---------------------------
@@ -1055,6 +1064,10 @@ Invoke-Source 'uv-python' {
     $r = Invoke-External $t.Path @('python', 'list', '--only-installed')
     if ($r.TimedOut -or $r.Incomplete -or $r.ExitCode -ne 0) { return (Get-FailureResult $r) }
     $skipped = 0
+    $aliases = 0
+    $seenKeys = @{}
+    $wa = $null
+    if ($script:LocalAppData) { $wa = Join-Path $script:LocalAppData 'Microsoft\WindowsApps' }
     foreach ($line in (Get-Lines $r.StdOut)) {
         $m = [regex]::Match($line, '^(\S+)\s+(.+)$')
         if (-not $m.Success) { continue }
@@ -1062,16 +1075,24 @@ Invoke-Source 'uv-python' {
         $path = $m.Groups[2].Value
         $arrow = $path.IndexOf(' -> ')
         if ($arrow -ge 0) { $path = $path.Substring(0, $arrow) }
+        # Microsoft Store App Execution Aliases are not interpreters of their own.
+        if ($wa -and (Test-UnderRoot (ConvertTo-LongHome (Get-NormPath $path)) $wa)) { $aliases++; continue }
         if (-not (Test-PathCheckable $path)) { $skipped++; continue }
         if (Test-VenvPython $path) { $skipped++; continue }
         $impl = ($key -split '-')[0]
         $ver = ''
         $vm = [regex]::Match($key, '-(\d+\.\d+(?:\.\d+)?[0-9A-Za-z+]*)')
         if ($vm.Success) { $ver = $vm.Groups[1].Value }
-        Add-Item -Category 'runtime' -Source 'uv-python' -Name $impl -Id $key -Version $ver -InstallPath (ConvertTo-SafePath $path)
         if ($path -match '(?i)\.exe$') { Add-PythonCandidate $path }
+        # One item per uv key: uv lists every executable name of the same interpreter.
+        if ($seenKeys.ContainsKey($key)) { continue }
+        $seenKeys[$key] = $true
+        Add-Item -Category 'runtime' -Source 'uv-python' -Name $impl -Id $key -Version $ver -InstallPath (ConvertTo-SafePath $path)
     }
-    if ($skipped -gt 0) { return (New-Result 'ok' ('' + $skipped + ' interpreters in virtual environments, user folders or network paths skipped')) }
+    $notes = @()
+    if ($aliases -gt 0) { $notes += ('' + $aliases + ' Microsoft Store aliases skipped') }
+    if ($skipped -gt 0) { $notes += ('' + $skipped + ' interpreters in virtual environments, user folders or network paths skipped') }
+    if ($notes.Count -gt 0) { return (New-Result 'ok' ($notes -join '; ')) }
 }
 
 # --- Global packages -------------------------------------------------------

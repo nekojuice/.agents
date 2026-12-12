@@ -63,7 +63,7 @@ osascript -l JavaScript -e 'function run(a){ObjC.import("Foundation");JSON.parse
 
 結果：`OK`。
 
-### 5. 產生報告草稿
+### 5. 產生報告
 
 在 Claude Code 輸入：
 
@@ -75,7 +75,7 @@ osascript -l JavaScript -e 'function run(a){ObjC.import("Foundation");JSON.parse
 
 > 不比較上一版時，把「追蹤更新報告，比較上一版」改為「全新報告」；第一版一律為全新報告。
 
-結果：`<folder>` 內出現報告草稿 `<alias>-inventory-<date>-v<N>.md` 與 `regenerate-sop.md`，追蹤更新報告的 ② 與 ③ 表格尾端有「上一版版本」與「修復狀態」欄，接著 agent 逐項列出線上查詢的連線主機、送出內容、寫入 `<cache-folder>` 的位置與預估大小，並詢問是否同意。
+結果：`<folder>` 內出現報告 `<alias>-inventory-<date>-v<N>.md` 與 `regenerate-sop.md`，追蹤更新報告的 ② 與 ③ 表格尾端有「上一版版本」與「修復狀態」欄，接著 agent 逐項列出線上查詢的連線主機、送出內容、寫入 `<cache-folder>` 的位置與預估大小，並詢問是否同意。
 
 ### 6. 回覆是否同意線上查詢
 
@@ -123,7 +123,7 @@ Get-Content -Raw -Encoding UTF8 <snapshot-folder>\<alias>-inventory-<date>-v<N>.
 
 結果：`OK`。
 
-### 3. 產生報告草稿
+### 3. 產生報告
 
 在 Claude Code 輸入：
 
@@ -135,7 +135,7 @@ Get-Content -Raw -Encoding UTF8 <snapshot-folder>\<alias>-inventory-<date>-v<N>.
 
 > 不比較上一版時，把「追蹤更新報告，比較上一版」改為「全新報告」；第一版一律為全新報告。
 
-結果：`<folder>` 內出現報告草稿 `<alias>-inventory-<date>-v<N>.md` 與 `regenerate-sop.md`，追蹤更新報告的 ② 與 ③ 表格尾端有「上一版版本」與「修復狀態」欄，接著 agent 逐項列出線上查詢的連線主機、送出內容、寫入位置與預估大小，包括 winget 自己的資料夾，並詢問是否同意。
+結果：`<folder>` 內出現報告 `<alias>-inventory-<date>-v<N>.md` 與 `regenerate-sop.md`，追蹤更新報告的 ② 與 ③ 表格尾端有「上一版版本」與「修復狀態」欄，接著 agent 逐項列出線上查詢的連線主機、送出內容、寫入位置與預估大小，包括 winget 自己的資料夾，並詢問是否同意。
 
 ### 4. 回覆是否同意線上查詢
 

@@ -8,7 +8,7 @@ Give each item the highest level that applies.
 
 | Level | Applies when |
 | --- | --- |
-| 高 High | A known vulnerability affects the installed version and a fixed version exists; or an autostart item's executable has unknown origin: signature `unsigned`, `invalid`, or signer `ad-hoc`, and the path is not under a package manager prefix (`/opt/homebrew`, `/usr/local/Cellar`, `/usr/local/Caskroom`, `scoop`, `chocolatey`) or an operating-system folder (`/System`, `/usr/bin`, `/usr/libexec`, `/bin`, `/sbin`, `%SystemRoot%`) |
+| 高 High | A known vulnerability affects the installed version and a fixed version exists; or an autostart item's executable has unknown origin: signature `unsigned`, `invalid`, or signer `ad-hoc`, and the path is not under a package manager prefix (`/opt/homebrew`, `/usr/local/Cellar`, `/usr/local/Caskroom`, `scoop`, `chocolatey`) or an operating-system folder (`/System`, `/usr/bin`, `/usr/libexec`, `/bin`, `/sbin`, `%SystemRoot%\System32`, `%SystemRoot%\SysWOW64`, `%SystemRoot%\WinSxS`; files directly in `%SystemRoot%` are not covered) |
 | 中 Medium | The release has reached end of life; or an app or autostart executable is `unsigned`, `invalid`, or signed `ad-hoc` only; or a known vulnerability affects the installed version but no fixed version exists yet |
 | 低 Low | A newer version is known and no known vulnerability affects the installed version |
 | 無 None | None of the above |
@@ -27,6 +27,7 @@ Give each item the highest level that applies.
    - Homebrew cask versions: keep the part before the first `,`; for `zulu`, `zulu@<n>`, also keep the Zulu build after the `,`, for the azul-zulu rule below.
    - Remove a leading `v`; keep the first token, so `7.0.6 (84834)` → `7.0.6`.
 2. Split on `.`, `-`, `+`, and `_`. Compare segments left to right: two numbers as numbers, two texts as text ignoring case, and a number is greater than a text, so `1.0` is newer than `1.0-beta`. A missing segment counts as the number 0.
+   - A segment that starts with a digit and also holds letters, such as `2f1` or `3c`, is split again where digits and letters meet (`2f1` → `2`, `f`, `1`) and its pieces are compared the same way, so `10f1` is newer than `2f1`. When either side's segment is split this way and one side runs out of pieces first, that side is older, so `1.2.3c` is newer than `1.2.3`; this replaces the missing-segment rule inside the segment. Exception: when the first letter piece is a pre-release marker (`a`, `b`, `c` followed by a digit, `rc`, `alpha`, `beta`, `pre`, `dev`), the side that has it is older, so `1.2.0rc1` is older than `1.2.0` and `1.0b2` older than `1.0`.
 3. When a version does not start with a digit after step 1, count it as newer only when the source itself lists the item as outdated (`brew outdated`, winget) and the strings differ.
 
 ## Evidence and suggested version
@@ -75,7 +76,7 @@ On Windows the signature status comes from `Get-AuthenticodeSignature`, which ma
 | OSV | both | `api.osv.dev` | Package name, version, ecosystem | `<cache>/osv/` | under 1 MB |
 | endoflife.date | both | `endoflife.date` | Product name only; release cycles are matched locally | `<cache>/endoflife/` | under 1 MB |
 | Homebrew | macOS | `formulae.brew.sh`, or the host in `HOMEBREW_API_DOMAIN` when the user set one | Nothing about the installed packages; it downloads the whole public index | `<cache>/homebrew/` | about 17 MB downloaded, about 41 MB written: the index, files Homebrew derives from it, and a local cache of compiled Ruby code (bootsnap, about 7 MB) |
-| winget | Windows | `cdn.winget.microsoft.com`, `storeedgefd.dsx.mp.microsoft.com`, to verify on Windows | Nothing about the installed programs; it refreshes its source index | winget's own data folder, which cannot be redirected, to verify on Windows: `%LOCALAPPDATA%\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\` | to measure on Windows; state "unknown, measured after the lookup" until then |
+| winget | Windows | `cdn.winget.microsoft.com` (the `winget` source only) | Nothing about the installed programs; it refreshes its source index, an `.msix` package that holds index data, not a program | winget's own data folder, which cannot be redirected: `%LOCALAPPDATA%\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\`; it may also write outside it (system package registration, temporary files), which this skill cannot check | about 4.2 MB, also when the lookup fails after the download |
 
 Requests carry the tool's User-Agent: Homebrew sends `Homebrew/<version> (Macintosh; <arch> Mac OS X <version>) curl/<version>`; `curl` sends `curl/<version>`; Windows PowerShell sends its own and the Windows version. The consent prompt names these kinds of information, not their values, with one wording per platform, written without a platform label:
 
@@ -107,8 +108,8 @@ Ask every time stage 3 runs, in the user's language, and wait for the answer. Fi
    - 寫入：<cache>/homebrew/，預估下載約 17 MB、寫入約 41 MB，其中約 7 MB 是 Homebrew 在本機產生的 Ruby 編譯快取
 4. winget 新版查詢
    - 連線主機：<winget 主機>
-   - 動作：執行 winget upgrade --disable-interactivity，比對已安裝程式 <數量> 項；winget 會更新它自己的來源索引
-   - 寫入：winget 自己的資料夾，無法改放專屬快取：<實際路徑>，預估 <大小>；查詢後保留，不由本 skill 刪除
+   - 動作：執行 winget upgrade --source winget --disable-interactivity，比對已安裝程式 <數量> 項；winget 會更新它自己的來源索引（索引資料，不是程式）
+   - 寫入：winget 自己的資料夾，無法改放專屬快取：<實際路徑>，預估約 4.2 MB；查詢失敗時也可能已經寫入；winget 也可能寫到該資料夾以外（系統套件登錄、暫存檔），本 skill 無法檢查；查詢後保留，不由本 skill 刪除
 
 查詢結果另寫入 <risk-file>，預估 1 MB 以下，保留。
 連線時會附上工具的 User-Agent：<User-Agent 內容>。
@@ -161,11 +162,11 @@ Runtimes, JDKs, and the operating system. Only the product name is sent; normali
 | Item | Product | Cycle |
 | --- | --- | --- |
 | `node`: path-command, version-manager; Homebrew `node`, `node@<n>` | `nodejs` | major |
-| `python3`, `cpython`, version-manager `python`; Homebrew `python@<x.y>` | `python` | major.minor |
+| `python3`, `cpython`, version-manager `python`; Windows path-command `python` and `py-launcher`; Homebrew `python@<x.y>` | `python` | major.minor |
 | `ruby`: path-command, version-manager; Homebrew `ruby`, `ruby@<x.y>` | `ruby` | major.minor |
 | `go`; Homebrew `go` | `go` | major.minor |
 | `php`; Homebrew `php`, `php@<x.y>` | `php` | major.minor |
-| `.NET SDK`, `Microsoft.NETCore.App` | `dotnet` | major.minor |
+| `.NET SDK`, `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App`, `Microsoft.WindowsDesktop.App` | `dotnet` | major |
 | `java-home` vendor Azul; Homebrew cask `zulu`, `zulu@<n>` | `azul-zulu` | major |
 | `java-home` vendor Eclipse Adoptium; Homebrew cask `temurin`, `temurin@<n>` | `eclipse-temurin` | major |
 | `java-home` vendor Amazon; Homebrew cask `corretto`, `corretto@<n>` | `amazon-corretto` | major |
@@ -174,7 +175,7 @@ Runtimes, JDKs, and the operating system. Only the product name is sent; normali
 | `platform` macOS | `macos` | major |
 | `platform` Windows | `windows` | release whose name matches the edition and feature update of `platform.build` |
 
-Items not in this table are not looked up.
+Items not in this table are not looked up. A Windows path-command `java` has no vendor in the snapshot, so it is not looked up; section ④ lists it as 未檢查 with the reason 無法判定 JDK 廠商.
 
 Request, one per product:
 
@@ -187,7 +188,8 @@ Invoke-RestMethod -Uri https://endoflife.date/api/v1/products/<product> -Maximum
 ```
 
 - Read `result.releases[]`: `name` is the cycle, `isEol` and `eolFrom` give end of life, `latest.name` the newest version in that cycle. A supported cycle may have `eolFrom` null.
-- `supported_version`: `latest.name` of the oldest release whose `isEol` is false.
+- `supported_version`: `latest.name` of the oldest release whose `isEol` is false. For `windows`, only among releases of the same major version and the same servicing line as the installed one (general releases or LTSC).
+- A `platform.build` that matches no release, such as a preview build, gets no result; section ④ lists it as 未檢查 with the reason 版本對不到停止支援週期.
 - `azul-zulu`: `latest.name` is a Zulu build number, not a JDK version. Compare it with the Zulu build: the number in the `java-home` item name, for example `Zulu 21.30.15`, or the cask version after the `,`.
 - When the v1 endpoint fails, use `GET https://endoflife.date/api/<product>.json`, same host and folder: fields `cycle`, `eol` as a date or boolean, `latest`.
 - Write a result for every item looked up, including supported cycles, so the end-of-life date is kept.
@@ -226,7 +228,7 @@ HOMEBREW_CACHE=<cache>/homebrew HOMEBREW_TEMP=<cache>/homebrew/tmp HOMEBREW_NO_A
 
 ## winget, Windows
 
-Only after consent. It refreshes winget's source index in winget's own data folder, which this skill cannot redirect. Do not add `--accept-source-agreements`; when winget stops on a source agreement, record the error and tell the user they can accept it themselves.
+Only after consent. It refreshes winget's source index in winget's own data folder, which this skill cannot redirect. Query the `winget` source only: it needs no Microsoft Store source agreement and does not contact the Store host. Do not add `--accept-source-agreements`; when winget still stops on a source agreement, record the error, record what it wrote anyway (step 3), and tell the user they can accept it themselves.
 
 1. List winget's data folder before the lookup:
 
@@ -238,15 +240,16 @@ Get-ChildItem -Recurse -File "$env:LOCALAPPDATA\Packages\Microsoft.DesktopAppIns
 
 ```powershell
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-winget upgrade --disable-interactivity
+winget upgrade --source winget --disable-interactivity
 ```
 
 3. Run the step 1 command again and record the added or changed files in `-risk.json` `files` with location `tool-default`, one entry per changed subfolder as set under `files` below; they are kept.
 
-- Parse the table by its header columns `Name`, `Id`, `Version`, `Available`, `Source`.
-- A winget row whose `Name` equals a `registry-uninstall` item's name, ignoring case, is that item; its `Available` becomes the newer version.
-- A row that matches no item becomes a result with `item.source` `winget` and is shown in section ②.
-- The hosts, the folder, and the size are to verify on the first Windows run; until then the prompt states the size as unknown and the folder as the one above.
+- Parse the table by column positions, not by header text: the header may be in the system language. Take each column's start from the header line above the dashed separator, and measure positions in display width, counting East Asian wide characters as 2. The columns are, in order, name, id, version, available, source.
+- A winget row whose name equals a `registry-uninstall` item's name, ignoring case, is that item; its available version becomes the newer version. When the name matches several items, the result applies to each of them.
+- A name that winget cut short ends in `…`: match it to the one item whose name starts with the part before `…`, ignoring case. When none or several items match, match the row's id to an item id instead; when that matches nothing either, the row is unmatched.
+- The installed version is always the snapshot's; winget's version column is not used. The available version counts only when newer by Version comparison.
+- A row that matches no item becomes a result with `item.source` `winget`; it is shown in section ② under category 其他 and counted in its own row of ① (`report-template.md`).
 
 ## `-risk.json` format
 
@@ -285,12 +288,13 @@ Written next to the snapshot as `<snapshot base name>-risk.json`, UTF-8 without 
 | --- | --- |
 | `consent.answered_at` | When the user answered, to the second; when only the minute is known, seconds `00` |
 | `consent.relayed_by` | `null` when the user answered you directly; otherwise the role that relayed the answer, for example `orchestrator` |
-| `files` | One entry per folder, never per file, for everything stage 3 wrote apart from `-risk.json` itself; the groups are in the table below. `path` ends in `/`; it is relative to the dedicated cache for `dedicated-cache`, and the full path with the home folder as `~` for `tool-default`. `file_count` counts files in the folder and all its subfolders, for `tool-default` only the files the lookup added or changed; `size` is their total in bytes. Leave out a folder with no such files. Stage 4 sets `deleted` to `true` after deleting the dedicated cache |
+| `files` | `host` holds one host; when one folder was filled from several hosts, join them with `, ` (section ⑤ joins them with 、). One entry per folder, never per file, for everything stage 3 wrote apart from `-risk.json` itself; the groups are in the table below. `path` ends in `/`; it is relative to the dedicated cache for `dedicated-cache`, and the full path with the home folder as `~` for `tool-default`. `file_count` counts files in the folder and all its subfolders, for `tool-default` only the files the lookup added or changed; `size` is their total in bytes. Leave out a folder with no such files. Stage 4 sets `deleted` to `true` after deleting the dedicated cache |
 | `item` | `source`, `name`, `version`, `install_path` exactly as in the snapshot, so each result maps back to one item. The operating system uses `source` `platform`, `name` the `platform.os` value, `version` `platform.version`, `install_path` null |
-| `vulnerabilities` | One object per OSV record, with its CVE aliases and its fixed version above the installed version; `[]` when none; only for `osv`. Duplicates are merged only when the report is written |
+| `vulnerabilities` | One object per OSV record, with its CVE aliases and its fixed version above the installed version; `[]` when OSV found none; `null` in results that are not `osv`. Duplicates are merged only when the report is written; when merged records give the same fixed version in different spellings (`2.1`, `2.1.0`), show the spelling with more segments, for example `2.1.0` rather than `2.1` |
 | `fix_available` | `true` when any vulnerability has a fixed version, `false` when none has, `null` when not an `osv` result |
 | `eol_date`, `is_eol`, `supported_version` | From endoflife.date; `null` otherwise |
 | `available_version` | Newer version from `brew-outdated`, `winget`, or endoflife.date `latest` of the same cycle, only when newer by Version comparison; `null` otherwise |
+| `lookups[].note` | In the report's language |
 | `lookups[].status` | `error` with a short `note`, such as `timeout` or `HTTP 503`, when a service failed; list it in section ④. A 追蹤更新 report uses a lookup in the comparison only when it is `ok` in both versions' `-risk.json`; a version without `-risk.json` ran no lookup |
 
 `files` groups:
@@ -302,6 +306,6 @@ Written next to the snapshot as `<snapshot base name>-risk.json`, UTF-8 without 
 | `homebrew/api/`, every file in it, including those Homebrew derives from the index | the Homebrew host from the consent prompt | `brew-outdated` |
 | Every other folder directly under `homebrew/`, for example `bootsnap/` and `tool-selection/` | `null`, generated locally | `brew-outdated` |
 | Files directly in `homebrew/`, if any: one entry `homebrew/` that counts only those files | `null`, generated locally | `brew-outdated` |
-| `tool-default`, a tool's own location such as Homebrew's default cache or winget's data folder: one entry per changed subfolder, that is each folder directly under the location that holds an added or changed file at any depth; added or changed files directly in the location form one more entry for the location itself | Homebrew's default cache: `api/` the Homebrew host, every other entry `null`, as in the dedicated cache; winget: the winget host from the consent prompt | `brew-outdated`, `winget` |
+| `tool-default`, a tool's own location such as Homebrew's default cache or winget's data folder: one entry per changed subfolder, that is each folder directly under the location that holds an added or changed file at any depth; added or changed files directly in the location form one more entry for the location itself | Homebrew's default cache: `api/` the Homebrew host, every other entry `null`, as in the dedicated cache; winget: `AC/` (the downloaded index) the winget host, `LocalState/` (logs) and `Settings/` `null`, generated locally | `brew-outdated`, `winget` |
 
 OSV items with no vulnerability need no result row; endoflife.date writes a row for every item looked up. Every timestamp has the local offset.

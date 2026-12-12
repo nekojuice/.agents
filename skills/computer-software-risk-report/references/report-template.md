@@ -30,9 +30,10 @@ The report is an inventory / audit list (`doc-general-guide` §0.1): data tables
 | 項目 | 內容 |
 | --- | --- |
 | 機器代號 | <machine-alias> |
-| 作業系統 | <platform.os> <platform.version>，build <platform.build>，<platform.arch> |
+| 作業系統 | <作業系統> |
 | 收集時間 | <collected_at> |
 | 報告版本 | v<N> |
+| 報告更新時間 | <YYYY-MM-DD HH:mm> |
 | 報告類型 | 追蹤更新，比較 v<N-1>／全新報告 |
 | 收集腳本 | <collector.name> <collector.version> |
 | 資料來源 | 成功 <ok 數>，未安裝 <missing 數>，失敗 <error 數> |
@@ -48,6 +49,7 @@ The report is an inventory / audit list (`doc-general-guide` §0.1): data tables
 | 低 | <n> |
 | 無 | <n> |
 | 執行檔位於使用者資料夾 | <n> |
+| winget 新版未對應清單項目 | <n> |
 
 ## ② 需處理項目
 
@@ -91,9 +93,11 @@ The report is an inventory / audit list (`doc-general-guide` §0.1): data tables
 ## Rows and counts
 
 - ③ holds one row per snapshot item, after the cask merge below, plus one 作業系統 row built from `platform`: 名稱 macOS or Windows, 版本 `platform.version`, 來源 `platform`, 安裝路徑 and 簽章 `—`.
-- 項目總數 is the number of ③ rows for items installed now; 已移除 rows in a 追蹤更新 report are not counted. ① counts the same rows, so its counts add up to 項目總數.
+- 項目總數 is the number of ③ rows for items installed now; 已移除 rows in a 追蹤更新 report are not counted. ① counts the same rows in its rows 高 to 執行檔位於使用者資料夾, which add up to 項目總數. The row winget 新版未對應清單項目 counts unmatched `winget` results, which are not ③ rows; list it only on Windows when there are such results.
+- Metadata 作業系統: `<platform.os> <platform.version>，build <platform.build>，<platform.arch>`; when `platform.version` already starts with the product name, as on Windows, leave out `<platform.os>`.
+- Metadata 報告更新時間: the last time version `<N>` was changed within its check; until then, the time the check ended (`SKILL.md` § Versions).
 - Category headings in ③ map from `category`: `app` → App, `package-manager` → 套件管理器, `runtime` → 語言執行環境, `global-package` → 全域套件, `editor-extension` → 編輯器擴充, `autostart` → 開機自動執行, `system-extension` → 系統延伸功能. Leave out a heading with no rows.
-- ② lists every row at 高, 中, 低, every 執行檔位於使用者資料夾 row, and every unmatched `winget` result. Its 類別 is the ③ heading label.
+- ② lists every row at 高, 中, 低, every 執行檔位於使用者資料夾 row, and every unmatched `winget` result. Its 類別 is the ③ heading label; an unmatched `winget` result has 類別 其他 and 風險等級 低, and ① counts it only in the row winget 新版未對應清單項目, not in 低.
 
 ### Comparison columns, 追蹤更新 only
 
@@ -157,7 +161,7 @@ Names, 項目, and 路徑 sort ignoring case, then by Unicode code point, so Lat
 | --- | --- |
 | 來源 | The `source` value; for pip packages add the interpreter, for example `pip · /usr/bin/python3` |
 | 安裝路徑 | `install_path` as written, in backticks |
-| 簽章 | `valid` → 有效 + signer, except signer `ad-hoc` → 僅 ad-hoc 簽章; `invalid` → 無效; `unsigned` → 未簽章; `unknown` → 未知; `not-checked` → — |
+| 簽章 | `valid` → `有效（<signer>）`, except signer `ad-hoc` → 僅 ad-hoc 簽章; `invalid` → 無效; `unsigned` → 未簽章; `unknown` → 未知; `not-checked` → — |
 
 ## ④ 未能收集的來源與未執行的查詢
 
@@ -174,7 +178,9 @@ Names, 項目, and 路徑 sort ignoring case, then by Unicode code point, so Lat
 
 List only the lookups that apply to the platform: `Homebrew 新版查詢` on macOS, `winget 新版查詢` on Windows.
 
-A note lists parts not collected when it contains one of these macOS phrases: `missing:`, `failed:`, `inside a user folder, not run:`, `without pip or failed:`, `virtual environments or user folders skipped:`, `unreadable files:`; on Windows, a note that names parts the collector could not read. A note that only counts what was read, such as `interpreters listed: 3`, does not.
+The 原因 column is in the report's language: translate an English `note` into it, never copy it as it is; keep tool names, ids, and versions as written.
+
+A note lists parts not collected when it contains one of these macOS phrases: `missing:`, `failed:`, `inside a user folder, not run:`, `without pip or failed:`, `virtual environments or user folders skipped:`, `unreadable files:`; on Windows, a note that names parts the collector could not read. A note that only counts what was read, such as `interpreters listed: 3`, does not; nor, on Windows, does a note that only counts interpreters skipped by design: Microsoft Store aliases, virtual environments, user folders, and network paths.
 
 ## ⑤ 報告資料夾以外的檔案與下載資料
 

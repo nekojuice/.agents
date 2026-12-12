@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "Asset-set manifest",
+  "description": "One manifest per asset set: what the set holds, in which variants, and where every file is. Paths are relative to the manifest's folder, or to `root` when given. Extra properties are allowed so a project can keep its own records (origin, judging, notes) next to the required ones.",
+  "type": "object",
+  "required": ["set", "kind", "format", "size", "variants", "units"],
+  "properties": {
+    "set": { "type": "string", "minLength": 1, "description": "Set name, used in reports and preview titles." },
+    "kind": { "enum": ["still", "animation"], "description": "still: one image per unit and variant. animation: an idle loop and optional events per unit and variant." },
+    "format": { "type": "string", "description": "Delivery format in words, e.g. 'animated WebP, transparent' or 'PNG, transparent'." },
+    "size": { "$ref": "#/$defs/size", "description": "Canvas size of the clips (animation) or images (still), in px." },
+    "static_size": { "$ref": "#/$defs/size", "description": "Size of statics / stills when it differs from `size`." },
+    "fps": { "type": "integer", "minimum": 1, "description": "Frame rate of the clips." },
+    "framing": {
+      "type": "object",
+      "description": "Where the subject stands on the canvas, so every unit lines up.",
+      "required": ["baseline_y", "center_x"],
+      "properties": {
+        "baseline_y": { "type": "integer", "description": "y of the subject's lowest point." },
+        "center_x": { "type": "integer", "description": "x of the middle of the subject's bottom 25 %." }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Versions every unit has, e.g. [\"line\", \"color\"]; [\"default\"] for a single-version set."
+    },
+    "root": { "type": "string", "description": "Optional folder the paths are relative to (absolute, or relative to the manifest). Default: the manifest's folder." },
+    "title": { "type": "string", "description": "Optional display title for previews." },
+    "description": { "type": "string", "description": "Optional one-paragraph description for previews." },
+    "chaining_rule": { "type": "string", "description": "How clips chain (animation sets), shown in previews." },
+    "notes": { "type": "array", "items": { "type": "string" }, "description": "Notes shown in previews." },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/unit" }
+    }
+  },
+  "$defs": {
+    "size": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "path": { "type": "string", "minLength": 1, "description": "File path relative to the manifest (or root)." },
+    "clip": {
+      "type": "object",
+      "required": ["file"],
+      "properties": {
+        "file": { "$ref": "#/$defs/path" },
+        "frames": { "type": "integer", "minimum": 1, "description": "Frame count at `fps` (frames merged by the encoder count by their duration)." },
+        "seconds": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "description": "One variant of one unit.",
+      "properties": {
+        "static": { "$ref": "#/$defs/path", "description": "Still image of the unit (for an animation: idle frame 0)." },
+        "still": { "$ref": "#/$defs/path", "description": "The delivered image of a still set." },
+        "idle": { "$ref": "#/$defs/clip" },
+        "events": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/clip" },
+          "description": "Event name -> clip. Each event starts on idle frame 0 and leads back into it."
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "required": ["id", "variants"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "status": { "type": "string", "description": "e.g. draft, approved-preview, released." },
+        "size": { "$ref": "#/$defs/size", "description": "This unit's own canvas size when it differs from the set size." },
+        "static_size": { "$ref": "#/$defs/size" },
+        "variants": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/entry" },
+          "description": "Variant name (one of the set's variants) -> files."
+        }
+      }
+    }
+  }
+}

@@ -232,6 +232,7 @@ flowchart TD
 | `design-system-extraction` | 自製 | 否 | 從既有前端反推品牌設計規格，重建成分層 design system，並可遷移到 utility CSS |
 | `security-analysis` | 自製 | 是 | 資安分析：程式與掃描報告的風險分析、事件期間的 log 解析，兩種模式共用唯讀派工與固定格式的報告 |
 | `computer-software-risk-report` | 自製 | 否 | 盤點 macOS 或 Windows 電腦上已安裝的軟體，經同意後查詢漏洞與停止支援，產出可追蹤版本的風險報告 |
+| `project-art-assets` | 自製 | 否 | 美術資產路線：規劃、製作、拆層與動畫、驗證、交付與管理產品用的美術資產；各專案的規格與技法收在專案的 `.art/` 知識庫 |
 | `openspec-explore` | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | 是 | 探索模式：釐清想法，尚未開立 change |
 | `opsx-health-check` | 自製 | 否 | 主規格與程式落差的健康檢查，匯出比對報告 |
 | `impl-verify` | 自製 | 是 | 需求邊界檢查；可獨立使用，非工廠主路徑 |

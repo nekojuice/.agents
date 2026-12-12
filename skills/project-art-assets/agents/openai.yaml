@@ -1,0 +1,5 @@
+interface:
+  display_name: "Project Art Assets"
+  short_description: "Asset route: plan, produce, animate and manage product art"
+policy:
+  allow_implicit_invocation: false

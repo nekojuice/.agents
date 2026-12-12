@@ -25,14 +25,16 @@
 | SK-RG | initiative | 修改前的使用者關卡改為需求對照：非產品路線修改前由使用者看定案的需求對照（語意層面的 diff 預覽，檔名 `requirements-comparison.md`、標題固定「<主題>：需求與對照」）並指示後才改，git diff 改由修改後派的 review worker 審；新增進度總覽（`progress-summary.md`、標題固定「<主題>：進度總覽」），是管理層報告，只在使用者問狀態時給，不是判斷依據也不是關卡；依問內容或問狀態辨識兩份文件；factory、helper 在非實作、會改動既有對象的任務也用這兩份文件；拿掉 `changes/_summary.md` | 2026-12-09 使用者 | verifying | 已 commit（80a2799）並沖入；試用 |
 | SK-TP | initiative | thought-palette-extract 1.2 跟進工具現況：關聯說明改為工具已畫出、不能編輯、刪除元素連帶清除、融合只補缺少的配對；第 2 步以文字提問；盤總分說明與程式一致；相容約束只新增選填欄位；1.1 審查剩餘的措辭修正。工具尚未完成的部分（關聯修改走草稿區、MCP 直接交付）留待使用該 skill 的專案提出 | 2026-12-09 使用者 | verifying | 已 commit（847ee2b）並沖入；試用 |
 | SK-R2 | debt | 元素對照重拆時發現的殘留不一致：orchestrator-pm、pm-factory-handoff、pm-status-review、orchestrator-factory、commit-message-suggestion、peer-agent-coordination 與兩份 readme（正文在各對照 §3） | 2026-11-02 元素對照 | inbox | 下一輪修改 skill 時併入 |
-| SK-CSR | initiative | 收錄新 skill `computer-software-risk-report`：盤點 macOS 或 Windows 電腦上已安裝的軟體，離線收集快照、經同意查詢漏洞與停止支援、產出可追蹤版本的風險報告；只能明確呼叫；收錄前做內容審查、文字修訂與改名 | 2026-12-11 交接與使用者 | verifying | 已 commit（2e25658），push 待使用者指示；Windows 收集腳本待實機驗證 |
-| SK-MI | debt | manager 收錄交接來的已完成 skill：任務範圍以交接的「要做的事」與使用者指示為準（回饋上標的 skill 不構成修改要求）；收錄已完成 skill 時先做內容審查，不當成需求對照與重新設計；在本 repo 首次建立即為 1.0；交出需求對照時待決問題寫在訊息本文 | 2026-12-11 使用者更正（run skill-notes 1–5） | inbox | 使用者決定是否開 run 修訂 orchestrator-pm、create-skill-guide |
+| SK-CSR | initiative | 收錄新 skill `computer-software-risk-report`：盤點 macOS 或 Windows 電腦上已安裝的軟體，離線收集快照、經同意查詢漏洞與停止支援、產出可追蹤版本的風險報告；只能明確呼叫；收錄前做內容審查、文字修訂與改名 | 2026-12-11 交接與使用者 | verifying | 1.0 已 commit（2e25658）；1.1 依 Windows 首次使用回饋修訂（run 2026-12-11-csrr-windows-feedback），未 commit；Windows 收集腳本待實機驗證 |
+| SK-PA | initiative | 收錄新 skill `project-art-assets`：美術資產路線（規劃、靜態、分層與零件、動畫設計、場景與角色方法、驗證、交付、資產管理、產圖夥伴）；skill 只放方法與可重用技法，各專案的規格、技法、否決做法與渲染程式放專案的 `.art/` 知識庫；只能明確呼叫 | 2026-12-11 交接與使用者 | verifying | 未 commit；待第二個專案使用，驗證 `.art/` 初始化與 Validated in 累加；元素對照 §3 的 9 項殘留不一致（門檻尺度、驗證腳本與 08 章說法等）待下一輪修訂 |
+| SK-MI | debt | manager 收錄交接來的已完成 skill：任務範圍以交接的「要做的事」與使用者指示為準（回饋上標的 skill 不構成修改要求）；收錄已完成 skill 時先做內容審查，不當成需求對照與重新設計；在本 repo 首次建立即為 1.0；交出需求對照時待決問題寫在訊息本文 | 2026-12-11 使用者更正（run skill-notes 1–5）；2026-12-11–12 另兩個 run 再更正 2 次：收錄判斷不只是文字審查（要判斷收錄、駁回或改方案），交接點名的共用 skill 不是修改範圍 | inbox | 使用者決定是否開 run 修訂 orchestrator-pm、create-skill-guide |
 
 ## Deferred
 
 | ID | Summary | Reason | Revisit condition |
 | --- | --- | --- | --- |
 | SK-NA | 檢討 need-ask-user-guide：篇幅是否過多；能否抑制亂問又不讓 agent 自己決策錯誤；提問要附上所指內容、不只寫使用者沒讀過的文件編號 | 可靠度未驗證，使用者目前只在 agent 明顯亂問時手動使用（2026-11-30） | 使用者決定檢討此 skill 時；或 agent 再次出現只寫編號、不附內容的提問 |
+| SK-AF | 美術資產 run 交接中對共用 skill 的 7 項回饋（orchestrator-factory、change review、skill-feedback-notes、peer-agent-coordination、work-effort-eval、need-ask-user-guide） | 使用者指示只記錄：當時用的是舊版 skill，側寫可能已不可考 | 之後的任務對同一個 skill 有相同回饋，且對照現行版本確認仍存在；正文在 run `2026-12-11-project-art-assets-intake` `deferred-feedback.md` |
 
 ## Rejected or answered
 

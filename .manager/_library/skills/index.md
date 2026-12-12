@@ -34,3 +34,4 @@
 | pm | pm-status-review | pm/pm-status-review.md |
 | other | security-analysis | other/security-analysis.md |
 | other | computer-software-risk-report | other/computer-software-risk-report.md |
+| other | project-art-assets | other/project-art-assets.md |
